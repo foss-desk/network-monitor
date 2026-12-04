@@ -6,7 +6,7 @@ import System from 'system';
 import { fmtSize, fmtSpeed } from '../dist/format.js';
 import { parseDefaultRoute, parseDefaultRoute6, parseNetDev, trafficDelta } from '../dist/network.js';
 import { averageJitter } from '../dist/speedtest.js';
-import { dayKey, monthKey } from '../dist/stats.js';
+import { StatsManager, cycleRange, dayKey, monthKey } from '../dist/stats.js';
 
 let failures = 0;
 
@@ -65,6 +65,41 @@ equal(averageJitter([10, 20, 10, 30]), (10 + 10 + 20) / 3, 'jitter is the mean a
 
 equal(dayKey(new Date(2026, 0, 5)), '2026-01-05', 'dayKey pads month and day');
 equal(monthKey(new Date(2026, 11, 31)), '2026-12', 'monthKey');
+
+// Billing cycles: [start, end) for a cycle starting on startDay.
+equal(cycleRange(1, new Date(2026, 11, 4)).map(dayKey), ['2026-12-01', '2027-01-01'], 'cycleRange day 1 is the calendar month');
+equal(cycleRange(15, new Date(2026, 11, 4)).map(dayKey), ['2026-11-15', '2026-12-15'], 'cycleRange day 15 before the 15th');
+equal(cycleRange(15, new Date(2026, 11, 20)).map(dayKey), ['2026-12-15', '2027-01-15'], 'cycleRange day 15 after the 15th');
+
+// Cycle totals sum only the daily entries inside the current cycle window.
+{
+    const stats = new StatsManager();
+    stats._loaded = true;
+    const [cycleStart] = cycleRange(15);
+    const inside = dayKey(cycleStart);
+    const outside = dayKey(new Date(cycleStart.getFullYear(), cycleStart.getMonth(), cycleStart.getDate() - 1));
+    stats._history = {
+        daily: { [inside]: { rx: 100, tx: 50 }, [outside]: { rx: 1000, tx: 1000 } },
+        monthly: {}, appUsage: {}, speedTests: [],
+    };
+    equal(stats.getCycleTotals(15), { rx: 100, tx: 50 }, 'getCycleTotals only counts the current cycle');
+    equal(stats.getPreviousCycleTotals(15), { rx: 1000, tx: 1000 }, 'getPreviousCycleTotals counts the day before the cycle');
+
+    // Speed-test history keeps only the newest 10, newest first.
+    for (let i = 1; i <= 12; i++)
+        stats.recordSpeedTest({ ts: i, server: 'S', pingMs: i, downMbps: i, upMbps: i });
+    equal(stats.getSpeedTests().length, 10, 'speed-test history is capped at 10');
+    equal(stats.getSpeedTests()[0].ts, 12, 'speed-test history is newest first');
+
+    // JSON backup round-trips and rejects invalid input.
+    const backup = stats.exportJson();
+    const restored = new StatsManager();
+    restored._loaded = true;
+    equal(restored.importJson(backup), true, 'importJson accepts a backup');
+    equal(restored.getSpeedTests().length, 10, 'importJson restores speed tests');
+    equal(restored.importJson('not json'), false, 'importJson rejects non-JSON');
+    equal(restored.importJson('{"daily": {}}'), false, 'importJson rejects a partial history');
+}
 
 equal(fmtSize(512), '512 B', 'fmtSize bytes');
 equal(fmtSize(1536, 2), '1.5 KB', 'fmtSize KB');

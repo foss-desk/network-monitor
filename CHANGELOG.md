@@ -5,6 +5,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-04
+
+First release under the Network Monitor name and UUID. The 1.8.0
+development build was never published; everything in it ships here as
+2.0.0, together with the upload-preparation changes below.
+
+### Changed
+- Declared Shell support is now 45–50: 51 was dropped from `shell-version` until it is a released, tested version — the extensions.gnome.org automated checker (shexli) flags it as an implausible future release, and the zip now passes shexli with zero findings. The code keeps its 51 compatibility shims, so re-adding it later is a one-line change.
+- The extension zip now includes the LICENSE file.
+
+### Added
+- Billing-cycle support: the monthly totals, previous-period totals and the data quota can follow a configurable cycle start day instead of the calendar month.
+- Daily data quota with the same 80% / 100% notifications as the monthly quota.
+- Interface picker in preferences listing the detected interfaces, alongside the custom-name field.
+- Panel position choice (left / center / right) and optional custom colours for the panel speed labels.
+- Optional mini live graph (sparkline) in the top panel.
+- Connection-quality probe target and interval are configurable.
+- Wi-Fi details on the connection card (SSID, signal strength, link rate, frequency) via NetworkManager.
+- 7-Day graph tab showing the last seven days next to the live wave and the monthly chart.
+- Speed-test history: the last 10 results (manual and automatic) are kept and shown on the speed-test page.
+- Optional automatic speed tests on a configurable hourly interval (off by default; each test uses roughly 100 MB).
+- Optional alerts: notification when the connection drops, and when the public IP changes (checked every 5 minutes, off by default).
+- The menu's app bar now shows the focused application's open connection count, scanned from /proc while the menu is open. (True per-process byte totals are not exposed by the kernel to unprivileged readers, so connections are counted instead of inventing traffic numbers.)
+- History backup and restore as JSON in preferences, next to the CSV export.
+- Bengali (bn) translation; the translation template was regenerated.
+- Redesigned speed-test panel: a live throughput graph while a test runs, a "What this connection can do" verdict card after it (4K/HD streaming, video calls, online gaming, large downloads — each with its requirement and a pass/fail mark), the tested server's sponsor, location and distance, and per-result change percentages in the history list.
+
+### Fixed
+- The connection-quality probe no longer records a latency sample when the probe request answers with an HTTP error or a captive-portal page; only a successful response counts.
+- The live graph's time axis now shows the real window covered by its samples (for example -90s at the default 1500 ms refresh interval) instead of a fixed -60s.
+- A fast close and reopen of the menu can no longer make the quality probe fire an extra warm-up request for the new session.
+- With no default route, the connection card now shows a disconnected icon instead of the wired-connection icon.
+- The graph's monthly tab is labelled "Monthly Peak" (it draws the current calendar month, not a fixed 30 days).
+- The preferences `visible_page` workaround from 1.7.0 was removed again: patching a libadwaita window property is not worth it to silence a harmless log warning, and stock code is easier to review.
+- Closing the menu during a speed test no longer writes to the destroyed panel when the cancelled test unwinds.
+- Quota levels crossed while desktop notifications are disabled are no longer marked as notified, so enabling notifications later in the month still warns about them.
+- `package-lock.json` is committed again (and no longer gitignored), so `npm ci` — and therefore `make build` — works from a clean checkout, as documented for 1.7.0.
+
+### Removed
+- Dead code: `StatsManager.getThisMonth()` and `getLastMonth()` had no callers left (the cycle totals replaced them), and five types that were only used inside their own file (`GraphMode`, `WifiInfo`, `Latency`, `TrafficData`, `SpeedTestResult`) are no longer exported. A full sweep also confirmed no unused imports, CSS classes, GSettings keys or commented-out code.
+
+### Changed
+- Renamed the extension from "Internet Speed Meter" to "Network Monitor". The UUID changed from `speed-meter@mojahid.lunecode.com` to `network-monitor@mojahid.lunecode.com`, and the settings schema changed from `org.gnome.shell.extensions.speed-meter` to `org.gnome.shell.extensions.network-monitor`. Because the UUID changed, GNOME treats this as a new extension: existing installations of Internet Speed Meter will not upgrade to it automatically, and settings and history are not carried over.
+
 ## [1.7.0] - 2026-11-23
 
 ### Fixed

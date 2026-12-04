@@ -1,0 +1,1077 @@
+# Translation template for Network Monitor (GNOME Shell extension).
+# Copyright (C) 2026 MD Mojahid
+# This file is distributed under the same license as the Network Monitor package (GPL-3.0-or-later).
+# MD Mojahid <aammojahid@gmail.com>, 2026.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Network Monitor 2.0.0\n"
+"Report-Msgid-Bugs-To: aammojahid@gmail.com\n"
+"POT-Creation-Date: 2026-12-04 23:25+0600\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: dist/dashboard.js:28
+msgid "Excellent"
+msgstr ""
+
+#: dist/dashboard.js:29
+msgid "Good"
+msgstr ""
+
+#: dist/dashboard.js:30
+msgid "Fair"
+msgstr ""
+
+#: dist/dashboard.js:31
+msgid "Poor"
+msgstr ""
+
+#: dist/dashboard.js:35
+msgid "Disconnected"
+msgstr ""
+
+#: dist/dashboard.js:37
+msgid "WiFi"
+msgstr ""
+
+#: dist/dashboard.js:39
+msgid "Ethernet"
+msgstr ""
+
+#: dist/dashboard.js:41
+msgid "Mobile"
+msgstr ""
+
+#: dist/dashboard.js:43 dist/dashboard.js:113
+msgid "VPN Tunnel"
+msgstr ""
+
+#: dist/dashboard.js:44
+msgid "Wired"
+msgstr ""
+
+#: dist/dashboard.js:112
+msgid "Connection"
+msgstr ""
+
+#: dist/dashboard.js:114
+msgid "Local IP"
+msgstr ""
+
+#: dist/dashboard.js:115
+msgid "Public IP"
+msgstr ""
+
+#: dist/dashboard.js:135
+msgid "Measuring…"
+msgstr ""
+
+#: dist/dashboard.js:149 dist/speedtestPanel.js:254 dist/speedtestPanel.js:358
+msgid "Ping"
+msgstr ""
+
+#: dist/dashboard.js:151 dist/speedtestPanel.js:255
+msgid "Jitter"
+msgstr ""
+
+#: dist/dashboard.js:155 dist/indicator.js:393
+msgid "System"
+msgstr ""
+
+#: dist/dashboard.js:157
+msgid "Active App:"
+msgstr ""
+
+#: dist/dashboard.js:166
+msgid "Live Wave"
+msgstr ""
+
+#: dist/dashboard.js:167
+msgid "7-Day"
+msgstr ""
+
+#: dist/dashboard.js:168
+msgid "Monthly Peak"
+msgstr ""
+
+#: dist/dashboard.js:236
+#, javascript-format
+msgid " · %d connections"
+msgstr ""
+
+#: dist/dashboard.js:289
+msgid "none"
+msgstr ""
+
+#: dist/dashboard.js:299
+msgid "None"
+msgstr ""
+
+#: dist/dashboard.js:302 dist/dashboard.js:324
+msgid "Unavailable"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Sun"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Mon"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Tue"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Wed"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Thu"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Fri"
+msgstr ""
+
+#: dist/graph.js:81
+msgid "Sat"
+msgstr ""
+
+#: dist/graph.js:137
+#, javascript-format
+msgid "Peak: %s"
+msgstr ""
+
+#: dist/graph.js:140
+msgid "now"
+msgstr ""
+
+#: dist/graph.js:199
+#, javascript-format
+msgid "Monthly Peak: %s"
+msgstr ""
+
+#: dist/graph.js:201 dist/graph.js:202
+#, javascript-format
+msgid "Day %d"
+msgstr ""
+
+#: dist/graph.js:231
+#, javascript-format
+msgid "Weekly Peak: %s"
+msgstr ""
+
+#: dist/indicator.js:153
+msgid "Today"
+msgstr ""
+
+#: dist/indicator.js:154 dist/indicator.js:286
+msgid "This Month"
+msgstr ""
+
+#: dist/indicator.js:155 dist/indicator.js:287
+msgid "Last Month"
+msgstr ""
+
+#: dist/indicator.js:156
+msgid "Current Session"
+msgstr ""
+
+#: dist/indicator.js:165
+msgid "Reset"
+msgstr ""
+
+#: dist/indicator.js:171 dist/speedtestPanel.js:194
+msgid "Speed Test"
+msgstr ""
+
+#: dist/indicator.js:173
+msgid "Settings"
+msgstr ""
+
+#: dist/indicator.js:286
+msgid "This Cycle"
+msgstr ""
+
+#: dist/indicator.js:287
+msgid "Last Cycle"
+msgstr ""
+
+#: dist/indicator.js:388
+msgid "Disabled"
+msgstr ""
+
+#: dist/indicator.js:402
+#, javascript-format
+msgid "Monthly data quota of %d GB reached."
+msgstr ""
+
+#: dist/indicator.js:402
+#, javascript-format
+msgid "80%% of the monthly data quota (%d GB) used."
+msgstr ""
+
+#: dist/indicator.js:408
+#, javascript-format
+msgid "Daily data quota of %d GB reached."
+msgstr ""
+
+#: dist/indicator.js:408
+#, javascript-format
+msgid "80%% of the daily data quota (%d GB) used."
+msgstr ""
+
+#: dist/indicator.js:433
+msgid "Connection lost."
+msgstr ""
+
+#: dist/indicator.js:459
+#, javascript-format
+msgid "Public IP changed: %s → %s"
+msgstr ""
+
+#: dist/indicator.js:497
+#, javascript-format
+msgid "Automatic speed test: ↓ %s Mbps · ↑ %s Mbps"
+msgstr ""
+
+#: dist/prefs.js:51
+msgid "Display"
+msgstr ""
+
+#: dist/prefs.js:55
+msgid "General"
+msgstr ""
+
+#: dist/prefs.js:57
+msgid "Refresh Interval (ms)"
+msgstr ""
+
+#: dist/prefs.js:57
+msgid "Lower values are more responsive but use more CPU (default: 1500)"
+msgstr ""
+
+#: dist/prefs.js:60
+msgid "All hardware interfaces (auto)"
+msgstr ""
+
+#: dist/prefs.js:64
+msgid "Monitored Interface"
+msgstr ""
+
+#: dist/prefs.js:65
+msgid "Pick a detected interface, or type a custom name below"
+msgstr ""
+
+#: dist/prefs.js:75
+msgid "Custom Interface Name"
+msgstr ""
+
+#: dist/prefs.js:78
+msgid "Display in Bits (Mbps / Kbps)"
+msgstr ""
+
+#: dist/prefs.js:78
+msgid "Show speeds in bits per second instead of bytes per second"
+msgstr ""
+
+#: dist/prefs.js:79
+msgid "Save Power on Battery"
+msgstr ""
+
+#: dist/prefs.js:79
+msgid "Update at most every 3 seconds while on battery"
+msgstr ""
+
+#: dist/prefs.js:80
+msgid "Panel"
+msgstr ""
+
+#: dist/prefs.js:82
+msgid "Show Download Speed"
+msgstr ""
+
+#: dist/prefs.js:82
+msgid "Display incoming bandwidth rate on the top panel"
+msgstr ""
+
+#: dist/prefs.js:83
+msgid "Show Upload Speed"
+msgstr ""
+
+#: dist/prefs.js:83
+msgid "Display outgoing bandwidth rate on the top panel"
+msgstr ""
+
+#: dist/prefs.js:84
+msgid "Track Traffic per Focused App"
+msgstr ""
+
+#: dist/prefs.js:84
+msgid ""
+"Attribute traffic to the focused application (an approximation, not per-"
+"process)"
+msgstr ""
+
+#: dist/prefs.js:85
+msgid "Auto-Hide When Idle"
+msgstr ""
+
+#: dist/prefs.js:85
+msgid ""
+"Show an icon instead of the numbers while the speed is below the threshold"
+msgstr ""
+
+#: dist/prefs.js:86
+msgid "Idle Threshold (KB/s)"
+msgstr ""
+
+#: dist/prefs.js:86
+msgid "Speed threshold under which panel indicators hide"
+msgstr ""
+
+#: dist/prefs.js:87
+msgid "Mini Graph in Panel"
+msgstr ""
+
+#: dist/prefs.js:87
+msgid "Draw a small live traffic sparkline next to the speed labels"
+msgstr ""
+
+#: dist/prefs.js:89
+msgid "Left"
+msgstr ""
+
+#: dist/prefs.js:90
+msgid "Center"
+msgstr ""
+
+#: dist/prefs.js:91
+msgid "Right"
+msgstr ""
+
+#: dist/prefs.js:93
+msgid "Panel Position"
+msgstr ""
+
+#: dist/prefs.js:94
+msgid "Applied when the extension is re-enabled"
+msgstr ""
+
+#: dist/prefs.js:100
+msgid "Download Label Colour (CSS, empty = theme)"
+msgstr ""
+
+#: dist/prefs.js:103
+msgid "Upload Label Colour (CSS, empty = theme)"
+msgstr ""
+
+#: dist/prefs.js:106
+msgid "Connection Quality"
+msgstr ""
+
+#: dist/prefs.js:108
+msgid "Quality Probe URL"
+msgstr ""
+
+#: dist/prefs.js:111
+msgid "Quality Probe Interval (s)"
+msgstr ""
+
+#: dist/prefs.js:111
+msgid "How often the connection quality probe runs while the menu is open"
+msgstr ""
+
+#: dist/prefs.js:112
+msgid "Alerts"
+msgstr ""
+
+#: dist/prefs.js:114
+msgid "Notify on Connection Drop"
+msgstr ""
+
+#: dist/prefs.js:114
+msgid "Show a notification when all counted network interfaces disappear"
+msgstr ""
+
+#: dist/prefs.js:115
+msgid "Notify on Public IP Change"
+msgstr ""
+
+#: dist/prefs.js:115
+msgid "Check the public IP every 5 minutes and notify when it changes"
+msgstr ""
+
+#: dist/prefs.js:116
+msgid "Automatic Speed Test Every (hours)"
+msgstr ""
+
+#: dist/prefs.js:116
+msgid ""
+"0 disables. Each automatic test uses roughly 100 MB and is recorded in the "
+"history"
+msgstr ""
+
+#: dist/prefs.js:118
+msgid "History"
+msgstr ""
+
+#: dist/prefs.js:122
+msgid "Data Quota"
+msgstr ""
+
+#: dist/prefs.js:124
+msgid "Monthly Data Quota (GB)"
+msgstr ""
+
+#: dist/prefs.js:124
+msgid "Set to 0 to disable quota warnings"
+msgstr ""
+
+#: dist/prefs.js:125
+msgid "Billing Cycle Starts On Day"
+msgstr ""
+
+#: dist/prefs.js:125
+msgid ""
+"Day of the month your data cycle starts (1 = calendar month). Monthly totals "
+"and the quota follow it"
+msgstr ""
+
+#: dist/prefs.js:126
+msgid "Daily Data Quota (GB)"
+msgstr ""
+
+#: dist/prefs.js:126
+msgid "Set to 0 to disable daily quota warnings"
+msgstr ""
+
+#: dist/prefs.js:127
+msgid "Desktop Quota Notifications"
+msgstr ""
+
+#: dist/prefs.js:127
+msgid "Show system desktop notifications when reaching 80% and 100% of quota"
+msgstr ""
+
+#: dist/prefs.js:128
+msgid "Export"
+msgstr ""
+
+#: dist/prefs.js:131
+msgid "Export Traffic History (CSV)"
+msgstr ""
+
+#: dist/prefs.js:132
+msgid "Save daily and monthly bandwidth records to a CSV file"
+msgstr ""
+
+#: dist/prefs.js:135
+msgid "Export CSV"
+msgstr ""
+
+#: dist/prefs.js:143
+msgid "Backup History (JSON)"
+msgstr ""
+
+#: dist/prefs.js:144
+msgid ""
+"Save the full history (daily, monthly, apps, speed tests) to a JSON file"
+msgstr ""
+
+#: dist/prefs.js:146
+msgid "Export JSON"
+msgstr ""
+
+#: dist/prefs.js:151
+msgid "Restore History (JSON)"
+msgstr ""
+
+#: dist/prefs.js:152
+msgid "Replace the current history with a JSON backup. This cannot be undone"
+msgstr ""
+
+#: dist/prefs.js:154
+msgid "Import JSON"
+msgstr ""
+
+#: dist/prefs.js:159
+msgid "Monthly Application Traffic"
+msgstr ""
+
+#: dist/prefs.js:160
+msgid "Traffic recorded this month while each application was focused."
+msgstr ""
+
+#: dist/prefs.js:168
+msgid "No Application Traffic Recorded Yet"
+msgstr ""
+
+#: dist/prefs.js:169
+msgid ""
+"Bandwidth will be attributed to applications as network activity occurs."
+msgstr ""
+
+#: dist/prefs.js:175
+#, javascript-format
+msgid "Monthly total: %s"
+msgstr ""
+
+#: dist/prefs.js:182
+msgid "Export Traffic History"
+msgstr ""
+
+#: dist/prefs.js:196
+#, javascript-format
+msgid "Exported to %s"
+msgstr ""
+
+#: dist/prefs.js:199
+#, javascript-format
+msgid "Export failed: %s"
+msgstr ""
+
+#: dist/prefs.js:203
+msgid "Backup History"
+msgstr ""
+
+#: dist/prefs.js:215
+#, javascript-format
+msgid "Backed up to %s"
+msgstr ""
+
+#: dist/prefs.js:218
+#, javascript-format
+msgid "Backup failed: %s"
+msgstr ""
+
+#: dist/prefs.js:222
+msgid "Restore History"
+msgstr ""
+
+#: dist/prefs.js:236
+#, javascript-format
+msgid "History restored from %s. Reopen this window to refresh the lists."
+msgstr ""
+
+#: dist/prefs.js:238
+msgid "That file is not a valid Network Monitor backup."
+msgstr ""
+
+#: dist/prefs.js:241
+#, javascript-format
+msgid "Restore failed: %s"
+msgstr ""
+
+#: dist/speedtestPanel.js:22
+msgid "New York, US"
+msgstr ""
+
+#: dist/speedtestPanel.js:23
+msgid "San Francisco, US"
+msgstr ""
+
+#: dist/speedtestPanel.js:24
+msgid "Toronto, CA"
+msgstr ""
+
+#: dist/speedtestPanel.js:25
+msgid "São Paulo, BR"
+msgstr ""
+
+#: dist/speedtestPanel.js:26
+msgid "London, UK"
+msgstr ""
+
+#: dist/speedtestPanel.js:27
+msgid "Frankfurt, DE"
+msgstr ""
+
+#: dist/speedtestPanel.js:28
+msgid "Dubai, AE"
+msgstr ""
+
+#: dist/speedtestPanel.js:29
+msgid "Mumbai, IN"
+msgstr ""
+
+#: dist/speedtestPanel.js:30
+msgid "Singapore, SG"
+msgstr ""
+
+#: dist/speedtestPanel.js:31
+msgid "Tokyo, JP"
+msgstr ""
+
+#: dist/speedtestPanel.js:32
+msgid "Sydney, AU"
+msgstr ""
+
+#: dist/speedtestPanel.js:44 dist/speedtestPanel.js:372
+#, javascript-format
+msgid "%d km"
+msgstr ""
+
+#: dist/speedtestPanel.js:109
+#, javascript-format
+msgid "Peak: %s Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:119
+msgid "4K streaming"
+msgstr ""
+
+#: dist/speedtestPanel.js:119
+msgid "Needs ↓ 25 Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:120
+msgid "HD streaming"
+msgstr ""
+
+#: dist/speedtestPanel.js:120
+msgid "Needs ↓ 5 Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:121
+msgid "Video calls"
+msgstr ""
+
+#: dist/speedtestPanel.js:121
+msgid "Needs ↓ 3 · ↑ 3 Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:122
+msgid "Online gaming"
+msgstr ""
+
+#: dist/speedtestPanel.js:122
+msgid "Needs ping under 50 ms"
+msgstr ""
+
+#: dist/speedtestPanel.js:123
+msgid "Large downloads"
+msgstr ""
+
+#: dist/speedtestPanel.js:123
+msgid "Needs ↓ 50 Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:127
+msgid "The test failed. Check your connection and try again."
+msgstr ""
+
+#: dist/speedtestPanel.js:129
+msgid "Good for browsing, email and SD video."
+msgstr ""
+
+#: dist/speedtestPanel.js:131
+msgid "Good for HD streaming and video calls."
+msgstr ""
+
+#: dist/speedtestPanel.js:132
+msgid "Fast enough for 4K streaming and large downloads."
+msgstr ""
+
+#: dist/speedtestPanel.js:187
+msgid "Back"
+msgstr ""
+
+#: dist/speedtestPanel.js:195
+msgid "via public speedtest.net servers"
+msgstr ""
+
+#: dist/speedtestPanel.js:218
+msgid "Choose server"
+msgstr ""
+
+#: dist/speedtestPanel.js:252 dist/speedtestPanel.js:393
+#: dist/speedtestPanel.js:415
+msgid "Download"
+msgstr ""
+
+#: dist/speedtestPanel.js:253 dist/speedtestPanel.js:393
+msgid "Upload"
+msgstr ""
+
+#: dist/speedtestPanel.js:256
+msgid "Loss"
+msgstr ""
+
+#: dist/speedtestPanel.js:272
+msgid "What this connection can do"
+msgstr ""
+
+#: dist/speedtestPanel.js:306
+msgid "Choose a server, then press Start."
+msgstr ""
+
+#: dist/speedtestPanel.js:306 dist/speedtestPanel.js:409
+msgid "Start"
+msgstr ""
+
+#: dist/speedtestPanel.js:316
+msgid "Finding nearby servers…"
+msgstr ""
+
+#: dist/speedtestPanel.js:338
+msgid "Cancel"
+msgstr ""
+
+#: dist/speedtestPanel.js:344
+msgid "Connecting"
+msgstr ""
+
+#: dist/speedtestPanel.js:345
+msgid "Finding the best server…"
+msgstr ""
+
+#: dist/speedtestPanel.js:357
+msgid "Measuring latency…"
+msgstr ""
+
+#: dist/speedtestPanel.js:358
+msgid "ms"
+msgstr ""
+
+#: dist/speedtestPanel.js:360 dist/speedtestPanel.js:362
+#: dist/speedtestPanel.js:363 dist/speedtestPanel.js:418
+msgid "N/A"
+msgstr ""
+
+#: dist/speedtestPanel.js:365
+msgid "Measuring download speed…"
+msgstr ""
+
+#: dist/speedtestPanel.js:367
+msgid "Measuring upload speed…"
+msgstr ""
+
+#: dist/speedtestPanel.js:372
+#, javascript-format
+msgid "Tested via %s · %s, %s · %s"
+msgstr ""
+
+#: dist/speedtestPanel.js:393 dist/speedtestPanel.js:415
+#: dist/speedtestPanel.js:466
+msgid "Mbps"
+msgstr ""
+
+#: dist/speedtestPanel.js:409
+msgid "Test cancelled."
+msgstr ""
+
+#: dist/speedtestPanel.js:417
+msgid "Run Again"
+msgstr ""
+
+#: dist/speedtestPanel.js:418
+msgid "Speed Test Complete"
+msgstr ""
+
+#: dist/speedtestPanel.js:418
+#, javascript-format
+msgid "Download: %s Mbps | Upload: %s Mbps | Ping: %s"
+msgstr ""
+
+#: dist/speedtestPanel.js:432
+msgid "Try Again"
+msgstr ""
+
+#: dist/speedtestPanel.js:451
+msgid "Recent Results"
+msgstr ""
+
+#: dist/speedtestPanel.js:466
+msgid "Ready"
+msgstr ""
+
+#: dist/speedtestPanel.js:497
+#, javascript-format
+msgid "Automatic · %s"
+msgstr ""
+
+#: dist/speedtestPanel.js:501 dist/speedtestPanel.js:526
+msgid "Best server near this city"
+msgstr ""
+
+#: dist/speedtestPanel.js:504 dist/speedtestPanel.js:521
+msgid "Automatic"
+msgstr ""
+
+#: dist/speedtestPanel.js:506 dist/speedtestPanel.js:521
+msgid "Lowest ping of the nearest servers"
+msgstr ""
+
+#: dist/speedtestPanel.js:507
+msgid "Nearest server with the lowest ping"
+msgstr ""
+
+#: dist/speedtestPanel.js:520
+msgid "Near you"
+msgstr ""
+
+#: dist/speedtestPanel.js:524
+msgid "Other regions"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:9
+msgid "Refresh interval in milliseconds"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:10
+msgid ""
+"How frequently the network speed is polled from /proc/net/dev. Lower values "
+"give more responsive readings but consume more CPU. Recommended range: 1000–"
+"3000."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:19
+msgid "Display speed in bits per second"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:20
+msgid ""
+"When true, speeds are shown in Kbps/Mbps (bits). When false, speeds are "
+"shown in KB/s/MB/s (bytes). Default is bytes (false)."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:29
+msgid "Show upload speed"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:30
+msgid "Whether to display the upload (TX) speed in the panel."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:35
+msgid "Show download speed"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:36
+msgid "Whether to display the download (RX) speed in the panel."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:41
+msgid "Monitored Network Interface"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:42
+msgid ""
+"Specific interface name (e.g. wlan0, eth0, tun0) or empty to sum all "
+"hardware interfaces. Tunnels, bridges and container interfaces are left out "
+"because their traffic already passes through a hardware interface."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:48
+msgid "Monthly Data Quota in GB"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:49
+msgid ""
+"Monthly data usage limit in Gigabytes. Set to 0 to disable data quota "
+"warnings."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:54
+msgid "Last quota notification"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:55
+msgid ""
+"Month and level of the last quota notification, as \"YYYY-MM:80\" or \"YYYY-"
+"MM:100\". Keeps each level to one notification per month across screen locks "
+"and restarts."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:60
+msgid "Enable Data Quota Desktop Notifications"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:61
+msgid ""
+"Whether to trigger system desktop notifications when reaching 80% and 100% "
+"data quota."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:66
+msgid "Auto-hide panel when network is idle"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:67
+msgid ""
+"Whether to hide the indicator from top panel when overall network speed is "
+"below threshold."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:73
+msgid "Idle threshold in KB/s"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:74
+msgid ""
+"Speed threshold in KB/s below which the indicator is hidden when auto-hide "
+"is enabled."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:79
+msgid "Adaptive Power and Data Saver"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:80
+msgid ""
+"Automatically increases the polling interval while running on battery power."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:85
+msgid "Track traffic per focused application"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:86
+msgid ""
+"Show the focused application in the menu and attribute traffic to whichever "
+"application is focused. This is an approximation, not per-process accounting."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:92
+msgid "Billing cycle start day"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:93
+msgid ""
+"Day of the month the data billing cycle starts on. The monthly totals and "
+"the data quota follow this cycle; 1 means the calendar month."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:99
+msgid "Panel position"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:100
+msgid ""
+"Where the indicator sits in the top bar: 0 = left, 1 = center, 2 = right. "
+"Applied when the extension is enabled."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:105
+msgid "Connection quality probe URL"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:106
+msgid ""
+"URL requested to measure connection quality while the menu is open. Any "
+"small HTTPS endpoint works."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:112
+msgid "Connection quality probe interval in seconds"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:113
+msgid "How often the connection quality probe runs while the menu is open."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:118
+msgid "Download label colour"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:119
+msgid ""
+"CSS colour for the download speed label in the panel, or empty to follow the "
+"theme."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:124
+msgid "Upload label colour"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:125
+msgid ""
+"CSS colour for the upload speed label in the panel, or empty to follow the "
+"theme."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:131
+msgid "Daily Data Quota in GB"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:132
+msgid ""
+"Daily data usage limit in Gigabytes. Set to 0 to disable daily quota "
+"warnings."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:137
+msgid "Last daily quota notification"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:138
+msgid ""
+"Date and level of the last daily quota notification, as \"YYYY-MM-DD:80\" or "
+"\"YYYY-MM-DD:100\"."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:143
+msgid "Notify when the connection drops"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:144
+msgid ""
+"Show a desktop notification when all counted network interfaces disappear."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:149
+msgid "Notify when the public IP changes"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:150
+msgid ""
+"Check the public IP every 5 minutes and show a desktop notification when it "
+"changes. Uses the same public-IP services named in the extension description."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:155
+msgid "Last seen public IP"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:156
+msgid "The most recent public IP seen by the IP-change check."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:161
+msgid "Show a mini graph in the panel"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:162
+msgid ""
+"Draw a small live traffic sparkline in the top panel next to the speed "
+"labels."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:168
+msgid "Automatic speed test interval in hours"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:169
+msgid ""
+"Run a speed test automatically every this many hours and record the result "
+"in the speed-test history. 0 disables automatic tests. Each test uses "
+"roughly 100 MB of data."
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:174
+msgid "Last automatic speed test time"
+msgstr ""
+
+#: src/schemas/org.gnome.shell.extensions.network-monitor.gschema.xml:175
+msgid "Unix time (seconds) of the last automatic speed test, as a string."
+msgstr ""

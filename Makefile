@@ -7,7 +7,7 @@
 # make uninstall  remove the local installation
 # make clean      remove build artifacts
 
-UUID       := speed-meter@mojahid.lunecode.com
+UUID       := network-monitor@mojahid.lunecode.com
 EXT_DIR    := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 SRC_DIR    := src
 DIST_DIR   := dist
@@ -29,6 +29,7 @@ build:
 	@npm run build --silent
 	@cp $(SRC_DIR)/metadata.json $(DIST_DIR)/
 	@cp $(SRC_DIR)/stylesheet.css $(DIST_DIR)/
+	@cp LICENSE $(DIST_DIR)/
 	@mkdir -p $(SCHEMA_DIR)
 	@cp $(SRC_DIR)/schemas/*.xml $(SCHEMA_DIR)/
 	@glib-compile-schemas --strict $(SCHEMA_DIR)/
@@ -58,13 +59,13 @@ pack: build
 pot: build
 	@mkdir -p po
 	@xgettext --from-code=UTF-8 --keyword=_ --keyword=N_ --add-comments=Translators: \
-		--package-name="Internet Speed Meter" --package-version="$(VERSION)" \
+		--package-name="Network Monitor" --package-version="$(VERSION)" \
 		--copyright-holder="MD Mojahid" --msgid-bugs-address="aammojahid@gmail.com" \
 		-o po/$(UUID).pot $(DIST_DIR)/*.js $(SRC_DIR)/schemas/*.gschema.xml
 	@sed -i \
-		-e '1s/.*/# Translation template for Internet Speed Meter (GNOME Shell extension)./' \
+		-e '1s/.*/# Translation template for Network Monitor (GNOME Shell extension)./' \
 		-e '2s/.*/# Copyright (C) 2026 MD Mojahid/' \
-		-e '3s/.*/# This file is distributed under the same license as the Internet Speed Meter package (GPL-3.0-or-later)./' \
+		-e '3s/.*/# This file is distributed under the same license as the Network Monitor package (GPL-3.0-or-later)./' \
 		-e '4s/.*/# MD Mojahid <aammojahid@gmail.com>, 2026./' \
 		po/$(UUID).pot
 	@echo "Updated po/$(UUID).pot"
@@ -85,7 +86,7 @@ test: build
 			sleep 3; gnome-extensions enable $(UUID); wait'
 
 logs:
-	@journalctl -f -o cat | grep --line-buffered -i "speed-meter\|speed meter"
+	@journalctl -f -o cat | grep --line-buffered -i "network-monitor\|network monitor"
 
 uninstall:
 	@rm -rf $(EXT_DIR)

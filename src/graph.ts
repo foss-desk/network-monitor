@@ -12,7 +12,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import { KB, MB, fmtSize, fmtSpeed } from './format.js';
 import { StatsManager, dayKey } from './stats.js';
 
-export type GraphMode = 'realtime' | 'monthly';
+type GraphMode = 'realtime' | 'monthly' | 'weekly';
 
 type RGB = [number, number, number];
 
@@ -32,7 +32,7 @@ const WAVE_COLORS: Record<'rx' | 'tx', { dark: RGB; light: RGB }> = {
 // Cairo-drawn traffic graph: the last 60 samples as waves, or this month's daily totals as bars.
 export class ActivityGraph extends St.DrawingArea {
     static {
-        GObject.registerClass({ GTypeName: 'SpeedMeterActivityGraph' }, this);
+        GObject.registerClass({ GTypeName: 'NetworkMonitorActivityGraph' }, this);
     }
 
     private _mode: GraphMode = 'realtime';
@@ -41,11 +41,17 @@ export class ActivityGraph extends St.DrawingArea {
     private _txSamples: number[] = new Array(REALTIME_SAMPLES).fill(0);
     private _dailyTotals: number[] = [];
     private _monthlyPeak = 0;
+    private _weeklyTotals: number[] = [];
+    private _weeklyLabels: string[] = [];
+    private _weeklyPeak = 0;
+    // Seconds covered by the realtime window: REALTIME_SAMPLES samples at the
+    // current refresh interval, which is configurable — not a fixed 60 s.
+    private _windowSecs = REALTIME_SAMPLES;
     private _lastUpdateDay = -1;
     private _fonts = new Map<number, Pango.FontDescription>();
 
     constructor() {
-        super({ style_class: 'speed-meter-graph', x_expand: true, y_expand: true });
+        super({ x_expand: true, y_expand: true });
         this.set_size(WIDTH, HEIGHT);
     }
 
@@ -60,7 +66,9 @@ export class ActivityGraph extends St.DrawingArea {
         this.queue_repaint();
     }
 
-    pushRealtimeSample(rxPerSec: number, txPerSec: number): void {
+    pushRealtimeSample(rxPerSec: number, txPerSec: number, intervalMs?: number): void {
+        if (intervalMs !== undefined && intervalMs > 0)
+            this._windowSecs = Math.max(1, Math.round(REALTIME_SAMPLES * intervalMs / 1000));
         this._rxSamples.shift();
         this._rxSamples.push(Math.max(0, rxPerSec));
         this._txSamples.shift();
@@ -86,11 +94,30 @@ export class ActivityGraph extends St.DrawingArea {
             this.queue_repaint();
     }
 
+    updateWeeklyFromStats(stats: StatsManager): void {
+        const weekdays = [_('Sun'), _('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat')];
+        const now = new Date();
+        this._weeklyTotals = [];
+        this._weeklyLabels = [];
+        this._weeklyPeak = 10 * MB;
+        stats.getLastDays(7).forEach((data, index) => {
+            const total = data.rx + data.tx;
+            this._weeklyTotals.push(total);
+            this._weeklyPeak = Math.max(this._weeklyPeak, total);
+            const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - index));
+            this._weeklyLabels.push(weekdays[date.getDay()]);
+        });
+        if (this._mode === 'weekly')
+            this.queue_repaint();
+    }
+
     vfunc_repaint(): void {
         const cr = this.get_context();
         const [width, height] = this.get_surface_size();
         if (this._mode === 'realtime')
             this._drawRealtime(cr, width, height);
+        else if (this._mode === 'weekly')
+            this._drawWeekly(cr, width, height);
         else
             this._drawMonthly(cr, width, height);
         // Free the native context now instead of waiting for garbage collection.
@@ -134,7 +161,7 @@ export class ActivityGraph extends St.DrawingArea {
         cr.setSourceRGBA(...this._ink(0.45, 0.5));
         this._text(cr, _('Peak: %s').format(fmtSpeed(peak)), width - 6, 14, 8.5, true);
         cr.setSourceRGBA(...this._ink(0.3, 0.38));
-        this._text(cr, '-60s', 6, height - 2, 8);
+        this._text(cr, `-${this._windowSecs}s`, 6, height - 2, 8);
         this._text(cr, _('now'), width - 6, height - 2, 8, true);
     }
 
@@ -208,6 +235,44 @@ export class ActivityGraph extends St.DrawingArea {
         this._text(cr, _('Day %d').format(days), width, height - 2, 8, true);
     }
 
+    private _drawWeekly(cr: Cairo.Context, width: number, height: number): void {
+        const days = this._weeklyTotals.length;
+        if (days === 0)
+            return;
+
+        const spacing = 6;
+        const barWidth = Math.max(4, width / days - spacing);
+        const plotHeight = height - HEADER_HEIGHT;
+        const bottom = height - FOOTER_HEIGHT;
+        this._drawGrid(cr, width, bottom, plotHeight);
+
+        const pastColor: RGB = this._lightMode ? [0.42, 0.48, 0.58] : [1, 1, 1];
+        const pastAlpha: [number, number] = this._lightMode ? [0.55, 0.22] : [0.35, 0.12];
+        this._weeklyTotals.forEach((total, index) => {
+            const isToday = index === days - 1;
+            if (total === 0 && !isToday)
+                return;
+            const barHeight = Math.max(2, total / this._weeklyPeak * plotHeight);
+            const x = index * (barWidth + spacing) + spacing / 2;
+            const y = bottom - barHeight;
+            const gradient = new Cairo.LinearGradient(x, y, x, bottom);
+            const [rgb, top, base] = isToday ? [this._waveColor('rx'), 1, 0.5] : [pastColor, ...pastAlpha];
+            gradient.addColorStopRGBA(0, ...rgb, top);
+            gradient.addColorStopRGBA(1, ...rgb, base);
+            cr.setSource(gradient);
+            cr.rectangle(x, y, barWidth, barHeight);
+            cr.fill();
+        });
+
+        cr.setSourceRGBA(...this._ink(0.8, 0.85));
+        this._text(cr, _('Weekly Peak: %s').format(fmtSize(this._weeklyPeak)), 8, 14, 9.5);
+        cr.setSourceRGBA(...this._ink(0.4, 0.45));
+        this._weeklyLabels.forEach((label, index) => {
+            const x = index * (barWidth + spacing) + spacing / 2 + barWidth / 2 - 7;
+            this._text(cr, label, x, height - 2, 8);
+        });
+    }
+
     // Pango rather than Cairo's toy text API, which has no font fallback (the arrows drew as boxes).
     // `x` is the left edge (the right edge when alignRight) and `y` the baseline; returns the text width.
     private _text(cr: Cairo.Context, text: string, x: number, y: number, sizePx: number, alignRight = false): number {
@@ -224,5 +289,57 @@ export class ActivityGraph extends St.DrawingArea {
         cr.moveTo(alignRight ? x - width : x, y - layout.get_baseline() / Pango.SCALE);
         PangoCairo.show_layout(cr, layout);
         return width;
+    }
+}
+
+const MINI_SAMPLES = 40;
+const MINI_WIDTH = 44;
+const MINI_HEIGHT = 18;
+
+// Tiny live sparkline for the top panel (opt-in). Two plain polylines — no
+// fill, no text — so the per-tick repaint stays negligible.
+export class MiniGraph extends St.DrawingArea {
+    static {
+        GObject.registerClass({ GTypeName: 'NetworkMonitorMiniGraph' }, this);
+    }
+
+    private _rxSamples: number[] = new Array(MINI_SAMPLES).fill(0);
+    private _txSamples: number[] = new Array(MINI_SAMPLES).fill(0);
+
+    constructor() {
+        super({ width: MINI_WIDTH, height: MINI_HEIGHT });
+        this.set_size(MINI_WIDTH, MINI_HEIGHT);
+    }
+
+    pushSample(rxPerSec: number, txPerSec: number): void {
+        this._rxSamples.shift();
+        this._rxSamples.push(Math.max(0, rxPerSec));
+        this._txSamples.shift();
+        this._txSamples.push(Math.max(0, txPerSec));
+        this.queue_repaint();
+    }
+
+    vfunc_repaint(): void {
+        const cr = this.get_context();
+        const [width, height] = this.get_surface_size();
+        const peak = Math.max(...this._rxSamples, ...this._txSamples, 10 * KB);
+        this._drawLine(cr, this._rxSamples, peak, width, height, WAVE_COLORS.rx.dark);
+        this._drawLine(cr, this._txSamples, peak, width, height, WAVE_COLORS.tx.dark);
+        cr.$dispose();
+    }
+
+    private _drawLine(cr: Cairo.Context, samples: number[], peak: number, width: number, height: number, rgb: RGB): void {
+        const step = width / (samples.length - 1);
+        samples.forEach((value, i) => {
+            const x = i * step;
+            const y = height - 1 - Math.min(height - 2, value / peak * (height - 2));
+            if (i === 0)
+                cr.moveTo(x, y);
+            else
+                cr.lineTo(x, y);
+        });
+        cr.setSourceRGBA(...rgb, 0.95);
+        cr.setLineWidth(1.2);
+        cr.stroke();
     }
 }

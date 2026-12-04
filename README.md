@@ -1,42 +1,46 @@
 <p align="center">
-  <a href="https://extensions.gnome.org/extension/9828/internet-speed-meter/">
-    <img src="https://img.shields.io/badge/GNOME_Extensions-9828-4A86CF?style=for-the-badge&logo=gnome&logoColor=white" alt="GNOME Extension" />
+  <a href="https://extensions.gnome.org/">
+    <img src="https://img.shields.io/badge/GNOME_Extensions-Submission_Pending-4A86CF?style=for-the-badge&logo=gnome&logoColor=white" alt="GNOME Extensions (new submission pending)" />
   </a>
   <img src="https://img.shields.io/badge/GNOME_Shell-45--50-4A86CF?style=for-the-badge&logo=gnome&logoColor=white" alt="GNOME Shell 45–50" />
   <img src="https://img.shields.io/badge/TypeScript-5.4+-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License" />
 </p>
 
-<h1 align="center">🌐 Internet Speed Meter</h1>
+<p align="center">
+  <img src="assets/logo.png" alt="Network Monitor logo" width="128" height="128" />
+</p>
+
+<h1 align="center">Network Monitor</h1>
 
 <p align="center">
-  <strong>A professional, high-performance network speed monitor and statistics tracker for the GNOME Shell top panel.</strong>
+  Download and upload speeds in the GNOME Shell top panel, with a menu that
+  shows connection details, a traffic graph and your usage history.
+  Written in TypeScript; reads <code>/proc/net/dev</code>, no external tools.
   <br />
-  Authored in TypeScript with a focus on zero-impact resource usage and deep system integration.
   <br />
-  <br />
-  <a href="https://extensions.gnome.org/extension/9828/internet-speed-meter/">Install Now</a>
+  <a href="#-installation">Install</a>
   ·
-  <a href="https://github.com/foss-desk/internet-speed-meter/issues">Report Bug</a>
+  <a href="https://github.com/foss-desk/network-monitor/issues">Report a bug</a>
   ·
-  <a href="https://github.com/foss-desk/internet-speed-meter/issues">Request Feature</a>
+  <a href="https://github.com/foss-desk/network-monitor/issues">Request a feature</a>
 </p>
 
 ---
 
-## ✨ Features
+## Features
 
-- **🚀 Real-Time Monitoring** — Live download (↓) and upload (↑) speeds seamlessly integrated in the top panel.
-- **⚡ Integrated Speedtest Suite** — Pick a nearby public speedtest.net server (or let it choose the one with the lowest ping) and measure ping, jitter, loss, download and upload from the panel menu, without opening a browser.
-- **📈 Dual-Mode Graph Analytics** — Interactive menu dashboard featuring both a **Live 60-second Bezier wave graph** and a **Monthly daily history bar chart**.
-- **🔋 Smart Battery & VPN Inspector** — Adaptive polling auto-throttles to save battery, alongside real-time recognition for VPNs/Mesh networks (Tailscale, WireGuard, WARP, ZeroTier).
-- **📊 App-Level Profiling & Quotas** — Tracks background bandwidth consumption by application and allows setting Monthly Data Caps (GB) with desktop notification alerts.
-- **⚙️ Native Preferences** — Full configuration window (Libadwaita) to target interfaces, toggle bits/bytes, tweak visual aesthetics, and export statistical data to CSV logs. 
-- **⚡ Deeply Optimized** — Asynchronous I/O, bounds-checking suspend/resume guards, and pure GNOME `St.Icon` symbolic assets ensure ~0% CPU, no GC churn, and native desktop integration.
-- **💾 Persistent History** — Automatically tracks and securely caches daily/monthly statistics to `~/.local/share/internet-speed-meter/stats.json`.
-- **🖥️ GNOME 50+ Ready** — Pure ESM architecture fully compatible with GNOME 45 through 50+.
+- **Panel speeds** — live download (↓) and upload (↑) rates in the top bar; bits or bytes, optional mini graph, optional custom label colours, left/center/right position.
+- **Menu dashboard** — connection type and interface, VPN detection (Tailscale, WireGuard, WARP, ZeroTier), local and public IP, Wi-Fi details (SSID, signal, link rate), and a connection-quality badge measured while the menu is open.
+- **Graphs** — live wave (last 60 samples; the window follows the refresh interval), a 7-day bar chart and a monthly bar chart.
+- **History** — today, this month (or your billing cycle), last month and this session, stored in `~/.local/share/network-monitor/stats.json`. Exportable as CSV, backable-up as JSON.
+- **Data quotas** — monthly (billing-cycle aware) and daily caps with notifications at 80% and 100%.
+- **Speed test** — built-in test against public speedtest.net servers: pick a server or let it choose by ping; measures ping, jitter, loss, download and upload, shows a live throughput graph and a short "what this connection can do" summary, and keeps the last 10 results. Optional scheduled tests (off by default).
+- **Focused-app attribution** — traffic is attributed to the application that is focused at the time. This is an approximation, not per-process accounting; the menu also shows the focused app's open connection count.
+- **Battery** — polling slows down on battery power (UPower), and suspend/resume gaps are not counted as traffic.
+- **Alerts (opt-in)** — notifications when the connection drops or the public IP changes; both off by default.
 
-## 📦 Requirements
+## Requirements
 
 | Dependency | Version | Notes |
 |------------|---------|-------|
@@ -44,56 +48,56 @@
 | Node.js | 18+ | Build-time only (npm install) |
 | libglib2.0-dev | System | Provides `glib-compile-schemas` |
 
-## 📥 Installation
+## Installation
 
-### 🌍 GNOME Extensions (Recommended)
+### GNOME Extensions (recommended)
 The easiest way to install and stay updated is through the official GNOME Extensions website.
 
-<a href="https://extensions.gnome.org/extension/9828/internet-speed-meter/">
-  <img src="https://img.shields.io/badge/Install_on-GNOME_Extensions-4A86CF?style=for-the-badge&logo=gnome&logoColor=white" alt="Install from GNOME Extensions" />
-</a>
+> **Status:** Network Monitor is a new extension (new UUID `network-monitor@mojahid.lunecode.com`) and its extensions.gnome.org submission is pending — this section will link to the live listing once it is approved. The previous version was published as *Internet Speed Meter* ([extension #9828](https://extensions.gnome.org/extension/9828/internet-speed-meter/)); it does not upgrade to Network Monitor automatically. Until the new listing is live, install from source below.
 
 ---
 
-### 🛠️ Install from Source
+### Install from Source
 
 ```bash
 # Clone the repository
-git clone https://github.com/foss-desk/internet-speed-meter.git
-cd internet-speed-meter
+git clone https://github.com/foss-desk/network-monitor.git
+cd network-monitor
 
 # Build and install
 make install
 
 # Enable the extension
-gnome-extensions enable speed-meter@mojahid.lunecode.com
+gnome-extensions enable network-monitor@mojahid.lunecode.com
 ```
 
 > **Note:** On Wayland (default on most distros), you must **Log Out and Log Back In** for the extension and its settings button to appear for the first time.
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
-internet-speed-meter/
-├── src/
-│   ├── extension.ts          # Panel indicator logic
-│   ├── prefs.ts              # Settings UI (Libadwaita)
-│   ├── stats.ts              # Traffic persistence engine
-│   ├── stylesheet.css         # Panel styling
-│   ├── metadata.json          # Extension manifest
-│   └── schemas/              # GSettings configuration
-├── Makefile                   # Build & deployment automation
-├── LICENSE                    # GNU GPL v3.0
-├── CHANGELOG.md               # Version history
-└── CONTRIBUTING.md            # Community guidelines
+src/
+├── extension.ts       # Entry point: creates/destroys the indicator
+├── indicator.ts       # Panel button, polling, quota and alert logic
+├── dashboard.ts       # Menu dashboard: network info, quality probe, graph
+├── graph.ts           # Cairo traffic graph and the panel sparkline
+├── speedtest.ts       # speedtest.net client (Soup, no external tools)
+├── speedtestPanel.ts  # Speed test page of the menu
+├── network.ts         # /proc parsers, NetworkManager and HTTP helpers
+├── stats.ts           # History storage (daily/monthly, quotas, test results)
+├── format.ts          # Byte/speed formatting
+├── compat.ts          # Shell-version compatibility shims
+├── prefs.ts           # Preferences window (Libadwaita)
+├── stylesheet.css
+├── metadata.json
+└── schemas/           # GSettings schema
+tests/run.js           # Unit tests for the shell-independent modules
 ```
 
-1. **Smart Reading** — Uses `load_contents_async` to fetch data without blocking the UI thread.
-2. **Object Reuse** — Uses static `TextDecoder` and `TextEncoder` to prevent Memory/GC churn.
-3. **Change Guard** — Only requests a UI redraw if the speed text has actually changed.
-4. **Stats Logic** — Calculates deltas between ticks and pushes them to a local cache for daily/monthly tracking.
+All file reads are asynchronous (`load_contents_async`), and the panel labels
+are only updated when the text actually changes.
 
-## 🛠️ Build Commands
+## Build Commands
 
 | Command | Description |
 |---------|-------------|
@@ -103,11 +107,14 @@ internet-speed-meter/
 | `make test` | Run the extension in a nested Wayland shell with its own settings |
 | `make logs` | Stream GNOME Shell logs filtered for this extension |
 
-## 📄 License
+How the code works — the polling loop, the history format, quota and
+speed-test logic — is documented in [DEVELOPER.md](DEVELOPER.md).
+
+## License
 
 Licensed under the **GNU General Public License v3.0 or later**.
 ---
 
 <p align="center">
-  Made by <a href="https://github.com/foss-desk">foss-desk</a> for the Linux community.
+  By <a href="https://github.com/mojahid2021">MD Mojahid</a>. Bug reports and patches are welcome.
 </p>

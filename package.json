@@ -1,6 +1,6 @@
 {
-  "name": "speed-meter-gnome-extension",
-  "version": "1.7.0",
+  "name": "network-monitor-gnome-extension",
+  "version": "2.0.0",
   "description": "A lightweight GNOME Shell extension that displays real-time network upload/download speeds in the top panel.",
   "type": "module",
   "private": true,
@@ -8,10 +8,10 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "https://github.com/foss-desk/internet-speed-meter.git"
+    "url": "https://github.com/foss-desk/network-monitor.git"
   },
   "bugs": {
-    "url": "https://github.com/foss-desk/internet-speed-meter/issues"
+    "url": "https://github.com/foss-desk/network-monitor/issues"
   },
   "homepage": "https://mojahid.lunecode.com",
   "keywords": [
@@ -19,7 +19,7 @@
     "gnome-shell",
     "extension",
     "network",
-    "speed-meter",
+    "network-monitor",
     "internet",
     "bandwidth",
     "monitor"
