@@ -11,7 +11,7 @@
     "49",
     "50"
   ],
-  "url": "https://github.com/mojahid2021/internet-speed-meter",
+  "url": "https://github.com/foss-desk/network-monitor",
   "settings-schema": "org.gnome.shell.extensions.network-monitor",
   "gettext-domain": "network-monitor@mojahid.lunecode.com"
 }

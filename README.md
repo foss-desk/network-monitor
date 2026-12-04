@@ -7,6 +7,10 @@
   <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=for-the-badge" alt="License" />
 </p>
 
+<p align="center">
+  <img src="assets/logo.png" alt="Network Monitor logo" width="128" height="128" />
+</p>
+
 <h1 align="center">Network Monitor</h1>
 
 <p align="center">
@@ -17,9 +21,9 @@
   <br />
   <a href="#-installation">Install</a>
   ·
-  <a href="https://github.com/mojahid2021/internet-speed-meter/issues">Report a bug</a>
+  <a href="https://github.com/foss-desk/network-monitor/issues">Report a bug</a>
   ·
-  <a href="https://github.com/mojahid2021/internet-speed-meter/issues">Request a feature</a>
+  <a href="https://github.com/foss-desk/network-monitor/issues">Request a feature</a>
 </p>
 
 ---
@@ -56,9 +60,9 @@ The easiest way to install and stay updated is through the official GNOME Extens
 ### Install from Source
 
 ```bash
-# Clone the repository (the repo still carries the old project name)
-git clone https://github.com/mojahid2021/internet-speed-meter.git
-cd internet-speed-meter
+# Clone the repository
+git clone https://github.com/foss-desk/network-monitor.git
+cd network-monitor
 
 # Build and install
 make install
