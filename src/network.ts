@@ -12,7 +12,7 @@ Gio._promisify(Gio.InputStream.prototype, 'read_bytes_async');
 Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
 Gio._promisify(Soup.Session.prototype, 'send_async');
 
-export const USER_AGENT = 'internet-speed-meter (GNOME Shell extension; +https://github.com/foss-desk/internet-speed-meter)';
+export const USER_AGENT = 'network-monitor (GNOME Shell extension; +https://github.com/foss-desk/network-monitor)';
 
 const decoder = new TextDecoder('utf-8');
 
@@ -117,4 +117,115 @@ export async function fetchText(
     if (message.get_status() !== Soup.Status.OK)
         return null;
     return decoder.decode(bytes.toArray());
+}
+
+export interface WifiInfo {
+    ssid: string;
+    strength: number; // percent
+    freqMHz: number;
+    bitrateMbps: number;
+}
+
+// Wi-Fi details for one interface, from NetworkManager on the system bus.
+// Returns null when NetworkManager or the access point is unavailable.
+export async function getWifiInfo(iface: string, cancellable: Gio.Cancellable | null): Promise<WifiInfo | null> {
+    const bus = Gio.DBus.system;
+    const props = 'org.freedesktop.DBus.Properties';
+    try {
+        const devReply = await bus.call('org.freedesktop.NetworkManager', '/org/freedesktop/NetworkManager',
+            'org.freedesktop.NetworkManager', 'GetDeviceByIpIface', new GLib.Variant('(s)', [iface]),
+            null, Gio.DBusCallFlags.NONE, -1, cancellable);
+        const [devicePath] = devReply.recursiveUnpack() as [string];
+        const apReply = await bus.call('org.freedesktop.NetworkManager', devicePath, props, 'Get',
+            new GLib.Variant('(ss)', ['org.freedesktop.NetworkManager.Device.Wireless', 'ActiveAccessPoint']),
+            null, Gio.DBusCallFlags.NONE, -1, cancellable);
+        const [apPath] = apReply.recursiveUnpack() as [string];
+        if (!apPath || apPath === '/')
+            return null;
+        const allReply = await bus.call('org.freedesktop.NetworkManager', apPath, props, 'GetAll',
+            new GLib.Variant('(s)', ['org.freedesktop.NetworkManager.AccessPoint']),
+            null, Gio.DBusCallFlags.NONE, -1, cancellable);
+        const [ap] = allReply.recursiveUnpack() as [Record<string, unknown>];
+        const ssidBytes = (ap.Ssid as number[] | undefined) ?? [];
+        return {
+            ssid: decoder.decode(new Uint8Array(ssidBytes)),
+            strength: Number(ap.Strength ?? 0),
+            freqMHz: Number(ap.Frequency ?? 0),
+            bitrateMbps: Number(ap.MaxBitrate ?? 0) / 1000,
+        };
+    } catch {
+        return null;
+    }
+}
+
+// Counts open TCP/UDP connections per process by matching socket inodes from
+// /proc/net/{tcp,tcp6,udp,udp6} to /proc/<pid>/fd symlinks. Best effort and
+// capped: processes exit mid-scan and most fds are not sockets. Keys are
+// process names (comm), values are connection counts. NOTE: the kernel does
+// not expose per-process byte totals to unprivileged readers, so this counts
+// connections, not traffic.
+export async function scanProcessConnections(cancellable: Gio.Cancellable | null): Promise<Map<string, number>> {
+    const inodes = new Set<string>();
+    for (const file of ['tcp', 'tcp6', 'udp', 'udp6']) {
+        const text = await readFile(`/proc/net/${file}`, cancellable).catch(() => '');
+        for (const line of text.split('\n').slice(1)) {
+            const fields = line.trim().split(/\s+/);
+            if (fields.length > 9 && fields[9] !== '0')
+                inodes.add(fields[9]);
+        }
+    }
+    const counts = new Map<string, number>();
+    if (inodes.size === 0)
+        return counts;
+
+    Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
+    Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async');
+    const procDir = Gio.File.new_for_path('/proc');
+    const pids: string[] = [];
+    try {
+        const enumerator = await procDir.enumerate_children_async('standard::name', Gio.FileQueryInfoFlags.NONE,
+            GLib.PRIORITY_DEFAULT, cancellable);
+        for (;;) {
+            const infos = await enumerator.next_files_async(64, GLib.PRIORITY_DEFAULT, cancellable);
+            if (infos.length === 0)
+                break;
+            for (const info of infos) {
+                const name = info.get_name();
+                if (/^\d+$/.test(name))
+                    pids.push(name);
+            }
+        }
+        enumerator.close_async(GLib.PRIORITY_DEFAULT, null, null);
+    } catch {
+        return counts;
+    }
+
+    await Promise.all(pids.slice(0, 512).map(async pid => {
+        try {
+            const fdDir = Gio.File.new_for_path(`/proc/${pid}/fd`);
+            const enumerator = await fdDir.enumerate_children_async('standard::symlink-target',
+                Gio.FileQueryInfoFlags.NOFOLLOW_SYMLINKS, GLib.PRIORITY_DEFAULT, cancellable);
+            let found = 0;
+            for (;;) {
+                const infos = await enumerator.next_files_async(32, GLib.PRIORITY_DEFAULT, cancellable);
+                if (infos.length === 0)
+                    break;
+                for (const info of infos) {
+                    const match = /^socket:\[(\d+)\]$/.exec(info.get_symlink_target() ?? '');
+                    if (match && inodes.has(match[1]))
+                        found++;
+                }
+            }
+            enumerator.close_async(GLib.PRIORITY_DEFAULT, null, null);
+            if (found === 0)
+                return;
+            const cmdline = await readFile(`/proc/${pid}/cmdline`, cancellable).catch(() => '');
+            const exe = cmdline.split('\0')[0].split('/').pop()?.trim();
+            const name = exe || pid;
+            counts.set(name, (counts.get(name) ?? 0) + found);
+        } catch {
+            // The process exited during the scan, or its fds are not readable.
+        }
+    }));
+    return counts;
 }

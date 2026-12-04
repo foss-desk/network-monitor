@@ -16,11 +16,16 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import { VERTICAL } from './compat.js';
 import { DashboardSection } from './dashboard.js';
 import { GB, KB, fmtSize, fmtSpeed } from './format.js';
-import { InterfaceCounters, isCancelled, isPhysicalInterface, parseNetDev, readFile, trafficDelta } from './network.js';
+import { MiniGraph } from './graph.js';
+import { InterfaceCounters, USER_AGENT, fetchText, isCancelled, isPhysicalInterface, parseNetDev, readFile, trafficDelta } from './network.js';
+import { SpeedTest } from './speedtest.js';
 import { SpeedTestPanel } from './speedtestPanel.js';
-import { StatsManager, monthKey } from './stats.js';
+import { StatsManager, cycleRange, dayKey } from './stats.js';
+import Soup from 'gi://Soup?version=3.0';
 
 const SAVE_INTERVAL_SECS = 60;
+const IP_CHECK_INTERVAL_SECS = 300;
+const PUBLIC_IP_URLS = ['https://api.ipify.org', 'https://icanhazip.com'];
 const BATTERY_MIN_INTERVAL_MS = 3000;
 // A gap of more than this many poll intervals means suspend/resume; the delta would be meaningless.
 const MAX_SAMPLE_GAP_INTERVALS = 3;
@@ -34,51 +39,53 @@ const sessionTraffic = { rx: 0, tx: 0 };
 interface StatRow {
     total: St.Label;
     detail: St.Label;
+    title: St.Label;
 }
 
 function createStatRow(title: string, color: string): { row: St.BoxLayout; labels: StatRow } {
-    const row = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-stat-row' });
-    const left = new St.BoxLayout({ x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'speed-meter-stat-left' });
+    const row = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-stat-row' });
+    const left = new St.BoxLayout({ x_expand: true, y_align: Clutter.ActorAlign.CENTER, style_class: 'network-monitor-stat-left' });
     left.add_child(new St.Widget({
-        style_class: 'speed-meter-stat-bullet',
+        style_class: 'network-monitor-stat-bullet',
         style: `background-color: ${color};`,
         y_align: Clutter.ActorAlign.CENTER,
     }));
-    left.add_child(new St.Label({ text: title, style_class: 'speed-meter-stat-label', y_align: Clutter.ActorAlign.CENTER }));
+    const titleLabel = new St.Label({ text: title, style_class: 'network-monitor-stat-label', y_align: Clutter.ActorAlign.CENTER });
+    left.add_child(titleLabel);
 
     const right = new St.BoxLayout({
         ...VERTICAL,
         x_align: Clutter.ActorAlign.END,
         y_align: Clutter.ActorAlign.CENTER,
-        style_class: 'speed-meter-stat-right',
+        style_class: 'network-monitor-stat-right',
     });
-    const total = new St.Label({ text: '0 B', style_class: 'speed-meter-stat-value', x_align: Clutter.ActorAlign.END });
-    const detail = new St.Label({ text: '', style_class: 'speed-meter-stat-sub', x_align: Clutter.ActorAlign.END });
+    const total = new St.Label({ text: '0 B', style_class: 'network-monitor-stat-value', x_align: Clutter.ActorAlign.END });
+    const detail = new St.Label({ text: '', style_class: 'network-monitor-stat-sub', x_align: Clutter.ActorAlign.END });
     right.add_child(total);
     right.add_child(detail);
 
     row.add_child(left);
     row.add_child(right);
-    return { row, labels: { total, detail } };
+    return { row, labels: { total, detail, title: titleLabel } };
 }
 
 function createActionButton(iconName: string, title: string, styleClass: string): St.Button {
-    const content = new St.BoxLayout({ style_class: 'speed-meter-button-content' });
-    content.add_child(new St.Icon({ icon_name: iconName, style_class: 'speed-meter-button-icon' }));
-    content.add_child(new St.Label({ text: title, style_class: 'speed-meter-button-label' }));
+    const content = new St.BoxLayout({ style_class: 'network-monitor-button-content' });
+    content.add_child(new St.Icon({ icon_name: iconName, style_class: 'network-monitor-button-icon' }));
+    content.add_child(new St.Label({ text: title, style_class: 'network-monitor-button-label' }));
     return new St.Button({ style_class: styleClass, child: content, x_expand: true });
 }
 
 function wrapInMenuItem(child: St.Widget): PopupMenu.PopupBaseMenuItem {
     const item = new PopupMenu.PopupBaseMenuItem({ reactive: false, can_focus: false });
-    item.add_style_class_name('speed-meter-section');
+    item.add_style_class_name('network-monitor-section');
     item.add_child(child);
     return item;
 }
 
 export class SpeedIndicator extends PanelMenu.Button {
     static {
-        GObject.registerClass({ GTypeName: 'SpeedMeterIndicator' }, this);
+        GObject.registerClass({ GTypeName: 'NetworkMonitorIndicator' }, this);
     }
 
     private _settings: Gio.Settings;
@@ -107,6 +114,12 @@ export class SpeedIndicator extends PanelMenu.Button {
     private _useBits = false;
     private _showDownload = true;
     private _showUpload = true;
+    private _cycleStartDay = 1;
+    private _miniGraph: MiniGraph;
+    private _ipCheckId = 0;
+    private _ipSession: Soup.Session | null = null;
+    private _wasConnected: boolean | null = null;
+    private _autoTestRunning = false;
 
     private _popup: PopupMenu.PopupMenu;
     private _panelBox: St.BoxLayout;
@@ -127,11 +140,11 @@ export class SpeedIndicator extends PanelMenu.Button {
         this._popup = this.menu as PopupMenu.PopupMenu;
         this._readSettings();
 
-        const panelBox = new St.BoxLayout({ style_class: 'speed-meter-box', y_align: Clutter.ActorAlign.CENTER });
+        const panelBox = new St.BoxLayout({ style_class: 'network-monitor-box', y_align: Clutter.ActorAlign.CENTER });
         this._panelBox = panelBox;
-        this._downLabel = new St.Label({ style_class: 'speed-meter-label', y_align: Clutter.ActorAlign.CENTER });
-        this._sepLabel = new St.Label({ text: '│', style_class: 'speed-meter-label speed-meter-sep-label', y_align: Clutter.ActorAlign.CENTER });
-        this._upLabel = new St.Label({ style_class: 'speed-meter-label', y_align: Clutter.ActorAlign.CENTER });
+        this._downLabel = new St.Label({ style_class: 'network-monitor-label', y_align: Clutter.ActorAlign.CENTER });
+        this._sepLabel = new St.Label({ text: '│', style_class: 'network-monitor-label network-monitor-sep-label', y_align: Clutter.ActorAlign.CENTER });
+        this._upLabel = new St.Label({ style_class: 'network-monitor-label', y_align: Clutter.ActorAlign.CENTER });
         panelBox.add_child(this._downLabel);
         panelBox.add_child(this._sepLabel);
         panelBox.add_child(this._upLabel);
@@ -142,23 +155,26 @@ export class SpeedIndicator extends PanelMenu.Button {
             style_class: 'system-status-icon',
             visible: false,
         });
+        this._miniGraph = new MiniGraph();
+        this._miniGraph.visible = this._settings.get_boolean('show-panel-graph');
         // PanelMenu.Button only allocates its first child.
         const panelContent = new St.BoxLayout({ y_align: Clutter.ActorAlign.CENTER });
         panelContent.add_child(this._idleIcon);
+        panelContent.add_child(this._miniGraph);
         panelContent.add_child(panelBox);
         this.add_child(panelContent);
         this._updateVisibility();
 
-        this._popup.box.add_style_class_name('speed-meter-menu-container');
+        this._popup.box.add_style_class_name('network-monitor-menu-container');
 
-        this._dashboard = new DashboardSection();
-        this._speedTest = new SpeedTestPanel(() => this._showSpeedTest(false));
+        this._dashboard = new DashboardSection(this._settings);
+        this._speedTest = new SpeedTestPanel(() => this._showSpeedTest(false), this._stats);
         this._speedTest.visible = false;
 
         const statsCard = new St.BoxLayout({
             ...VERTICAL,
             x_expand: true,
-            style_class: 'speed-meter-stats-card',
+            style_class: 'network-monitor-stats-card',
         });
         const today = createStatRow(_('Today'), '#3584e4');
         const month = createStatRow(_('This Month'), '#2ec27e');
@@ -166,23 +182,23 @@ export class SpeedIndicator extends PanelMenu.Button {
         const session = createStatRow(_('Current Session'), '#ffbe6f');
         [today, month, lastMonth, session].forEach(({ row }, index) => {
             if (index > 0)
-                statsCard.add_child(new St.Widget({ style_class: 'speed-meter-stat-divider', x_expand: true }));
+                statsCard.add_child(new St.Widget({ style_class: 'network-monitor-stat-divider', x_expand: true }));
             statsCard.add_child(row);
         });
         this._statRows = { today: today.labels, month: month.labels, lastMonth: lastMonth.labels, session: session.labels };
         this._statsItem = wrapInMenuItem(statsCard);
 
-        const actions = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-actions-bar' });
-        const resetButton = createActionButton('edit-undo-symbolic', _('Reset'), 'speed-meter-button');
+        const actions = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-actions-bar' });
+        const resetButton = createActionButton('edit-undo-symbolic', _('Reset'), 'network-monitor-button');
         resetButton.connect('clicked', () => {
             sessionTraffic.rx = 0;
             sessionTraffic.tx = 0;
             this._updateStats();
         });
         const speedTestButton = createActionButton('network-wireless-signal-excellent-symbolic', _('Speed Test'),
-            'speed-meter-button speed-meter-speedtest-btn');
+            'network-monitor-button network-monitor-speedtest-btn');
         speedTestButton.connect('clicked', () => this._showSpeedTest(true));
-        const settingsButton = createActionButton('preferences-system-symbolic', _('Settings'), 'speed-meter-button');
+        const settingsButton = createActionButton('preferences-system-symbolic', _('Settings'), 'network-monitor-button');
         settingsButton.connect('clicked', () => openPreferences());
         actions.add_child(resetButton);
         actions.add_child(speedTestButton);
@@ -218,11 +234,15 @@ export class SpeedIndicator extends PanelMenu.Button {
 
         this._applyColorScheme();
         this._applyAccentColor();
+        this._applyLabelColors();
+        this._updateCycleLabels();
         this._updateActiveApp();
         this._updatePowerState();
+        this._updateIpCheckTimer();
         this._restartTimer();
         this._saveId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, SAVE_INTERVAL_SECS, () => {
             this._stats.save();
+            this._maybeRunScheduledTest();
             return GLib.SOURCE_CONTINUE;
         });
     }
@@ -236,6 +256,11 @@ export class SpeedIndicator extends PanelMenu.Button {
             GLib.Source.remove(this._saveId);
             this._saveId = 0;
         }
+        if (this._ipCheckId) {
+            GLib.Source.remove(this._ipCheckId);
+            this._ipCheckId = 0;
+        }
+        this._ipSession?.abort();
         Gio.DBus.system.signal_unsubscribe(this._upowerSubscriptionId);
         this._settings.disconnectObject(this);
         this._windowTracker.disconnectObject(this);
@@ -251,6 +276,7 @@ export class SpeedIndicator extends PanelMenu.Button {
         this._useBits = this._settings.get_boolean('use-bits');
         this._showDownload = this._settings.get_boolean('show-download');
         this._showUpload = this._settings.get_boolean('show-upload');
+        this._cycleStartDay = this._settings.get_int('cycle-start-day');
     }
 
     private _onSettingChanged(key: string): void {
@@ -269,7 +295,34 @@ export class SpeedIndicator extends PanelMenu.Button {
         case 'show-top-apps':
             this._updateActiveApp();
             break;
+        case 'cycle-start-day':
+            this._updateCycleLabels();
+            this._updateStats();
+            break;
+        case 'download-color':
+        case 'upload-color':
+            this._applyLabelColors();
+            break;
+        case 'show-panel-graph':
+            this._miniGraph.visible = this._settings.get_boolean('show-panel-graph');
+            break;
+        case 'alert-ip-change':
+            this._updateIpCheckTimer();
+            break;
         }
+    }
+
+    private _applyLabelColors(): void {
+        const down = this._settings.get_string('download-color').trim();
+        const up = this._settings.get_string('upload-color').trim();
+        this._downLabel.style = down ? `color: ${down};` : '';
+        this._upLabel.style = up ? `color: ${up};` : '';
+    }
+
+    private _updateCycleLabels(): void {
+        const cycle = this._cycleStartDay > 1;
+        this._statRows.month.title.text = cycle ? _('This Cycle') : _('This Month');
+        this._statRows.lastMonth.title.text = cycle ? _('Last Cycle') : _('Last Month');
     }
 
     private _restartTimer(): void {
@@ -295,7 +348,7 @@ export class SpeedIndicator extends PanelMenu.Button {
             text = await readFile('/proc/net/dev', this._cancellable);
         } catch (e) {
             if (!isCancelled(e))
-                console.error('SpeedMeter: Failed to read /proc/net/dev', e);
+                console.error('NetworkMonitor: Failed to read /proc/net/dev', e);
             return;
         } finally {
             this._reading = false;
@@ -329,7 +382,10 @@ export class SpeedIndicator extends PanelMenu.Button {
 
         const rxPerSec = deltaRx / seconds;
         const txPerSec = deltaTx / seconds;
-        this._dashboard.pushSample(rxPerSec, txPerSec);
+        this._dashboard.pushSample(rxPerSec, txPerSec, this._interval);
+        if (this._miniGraph.visible)
+            this._miniGraph.pushSample(rxPerSec, txPerSec);
+        this._checkConnectionDrop(counted.length > 0);
 
         const idle = this._autoHideIdle && (rxPerSec + txPerSec) / KB < this._idleThresholdKb;
         this._panelBox.visible = !idle;
@@ -352,8 +408,8 @@ export class SpeedIndicator extends PanelMenu.Button {
         this._downLabel.visible = down || !up;
         this._upLabel.visible = up;
         this._sepLabel.visible = down && up;
-        this._downLabel.style_class = `speed-meter-label ${down && up ? 'speed-meter-download-label' : 'speed-meter-single-label'}`;
-        this._upLabel.style_class = `speed-meter-label ${down && up ? 'speed-meter-upload-label' : 'speed-meter-single-label'}`;
+        this._downLabel.style_class = `network-monitor-label ${down && up ? 'network-monitor-download-label' : 'network-monitor-single-label'}`;
+        this._upLabel.style_class = `network-monitor-label ${down && up ? 'network-monitor-upload-label' : 'network-monitor-single-label'}`;
         if (!down && !up)
             this._downLabel.text = '…';
     }
@@ -361,8 +417,8 @@ export class SpeedIndicator extends PanelMenu.Button {
     private _updateStats(): void {
         const rows = this._statRows;
         const today = this._stats.getToday();
-        const month = this._stats.getThisMonth();
-        const lastMonth = this._stats.getLastMonth();
+        const month = this._stats.getCycleTotals(this._cycleStartDay);
+        const lastMonth = this._stats.getPreviousCycleTotals(this._cycleStartDay);
         const show = (row: StatRow, rx: number, tx: number) => {
             row.total.text = fmtSize(rx + tx, 2);
             row.detail.text = `(↓ ${fmtSize(rx, 2)}  ↑ ${fmtSize(tx, 2)})`;
@@ -386,28 +442,124 @@ export class SpeedIndicator extends PanelMenu.Button {
     }
 
     private _checkQuota(): void {
+        // Monthly quota, measured over the billing cycle (calendar month when
+        // the cycle starts on the 1st). The cycle is identified by its start date.
         const quotaGb = this._settings.get_int('data-quota-gb');
-        if (quotaGb <= 0)
-            return;
+        if (quotaGb > 0) {
+            const used = this._stats.getCycleTotals(this._cycleStartDay);
+            const [cycleStart] = cycleRange(this._cycleStartDay);
+            this._notifyQuotaLevel('quota-notified', dayKey(cycleStart), used.rx + used.tx, quotaGb,
+                _('Monthly data quota of %d GB reached.').format(quotaGb),
+                _('80%% of the monthly data quota (%d GB) used.').format(quotaGb));
+        }
+        // Daily quota, identified by today's date.
+        const dailyGb = this._settings.get_int('daily-quota-gb');
+        if (dailyGb > 0) {
+            const used = this._stats.getToday();
+            this._notifyQuotaLevel('quota-notified-daily', dayKey(new Date()), used.rx + used.tx, dailyGb,
+                _('Daily data quota of %d GB reached.').format(dailyGb),
+                _('80%% of the daily data quota (%d GB) used.').format(dailyGb));
+        }
+    }
 
-        const used = this._stats.getThisMonth();
-        const ratio = (used.rx + used.tx) / (quotaGb * GB);
+    // Fires the 80% / 100% notification for one quota scope, once per level per
+    // period. The period id and level persist in settings because the extension
+    // is disabled on every screen lock.
+    private _notifyQuotaLevel(settingKey: string, periodId: string, usedBytes: number, quotaGb: number,
+        reachedMessage: string, warningMessage: string): void {
+        const ratio = usedBytes / (quotaGb * GB);
         const level = ratio >= 1 ? 100 : ratio >= 0.8 ? 80 : 0;
-
-        // Each level fires once per calendar month. Stored in settings because the
-        // extension is disabled on every screen lock.
-        const month = monthKey(new Date());
-        const [notifiedMonth, notifiedLevel] = this._settings.get_string('quota-notified').split(':');
-        if (level <= (notifiedMonth === month ? Number(notifiedLevel) : 0))
+        if (level === 0)
             return;
-        this._settings.set_string('quota-notified', `${month}:${level}`);
-
+        const [notifiedPeriod, notifiedLevel] = this._settings.get_string(settingKey).split(':');
+        if (level <= (notifiedPeriod === periodId ? Number(notifiedLevel) || 0 : 0))
+            return;
+        // With notifications off, do not record the level: enabling them later
+        // in the same period should still warn about a level already crossed.
         if (!this._settings.get_boolean('quota-notify'))
             return;
-        if (level === 100)
-            Main.notify(this._name, _('Monthly data quota of %d GB reached.').format(quotaGb));
-        else
-            Main.notify(this._name, _('80%% of the monthly data quota (%d GB) used.').format(quotaGb));
+        this._settings.set_string(settingKey, `${periodId}:${level}`);
+        Main.notify(this._name, level === 100 ? reachedMessage : warningMessage);
+    }
+
+    private _checkConnectionDrop(connected: boolean): void {
+        const was = this._wasConnected;
+        this._wasConnected = connected;
+        if (was === true && !connected && this._settings.get_boolean('alert-connection-drop'))
+            Main.notify(this._name, _('Connection lost.'));
+    }
+
+    private _updateIpCheckTimer(): void {
+        const enabled = this._settings.get_boolean('alert-ip-change');
+        if (enabled && !this._ipCheckId) {
+            this._checkPublicIp();
+            this._ipCheckId = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, IP_CHECK_INTERVAL_SECS, () => {
+                this._checkPublicIp();
+                return GLib.SOURCE_CONTINUE;
+            });
+        } else if (!enabled && this._ipCheckId) {
+            GLib.Source.remove(this._ipCheckId);
+            this._ipCheckId = 0;
+        }
+    }
+
+    private async _checkPublicIp(): Promise<void> {
+        this._ipSession ??= new Soup.Session({ user_agent: USER_AGENT, timeout: 10 });
+        for (const url of PUBLIC_IP_URLS) {
+            try {
+                const ip = (await fetchText(this._ipSession, url, this._cancellable))?.trim();
+                if (!ip || !GLib.hostname_is_ip_address(ip))
+                    continue;
+                const previous = this._settings.get_string('last-public-ip');
+                this._settings.set_string('last-public-ip', ip);
+                if (previous && previous !== ip)
+                    Main.notify(this._name, _('Public IP changed: %s \u2192 %s').format(previous, ip));
+                return;
+            } catch (e) {
+                if (isCancelled(e))
+                    return;
+            }
+        }
+    }
+
+    // Automatic speed tests, off by default. Each run uses roughly 100 MB,
+    // which the setting's description and the metadata both disclose.
+    private async _maybeRunScheduledTest(): Promise<void> {
+        const hours = this._settings.get_int('speedtest-schedule-hours');
+        if (hours <= 0 || this._autoTestRunning)
+            return;
+        const last = Number(this._settings.get_string('speedtest-last-run')) || 0;
+        if (Date.now() / 1000 - last < hours * 3600)
+            return;
+        this._autoTestRunning = true;
+        const test = new SpeedTest();
+        try {
+            const servers = await test.listServers();
+            if (servers.length === 0)
+                return;
+            const server = await test.pickFastest(servers.slice(0, 4));
+            const latency = await test.measureLatency(server.host);
+            const down = await test.measureThroughput(server.host, 'download', 7000, () => {});
+            const up = await test.measureThroughput(server.host, 'upload', 6000, () => {});
+            this._settings.set_string('speedtest-last-run', String(Math.floor(Date.now() / 1000)));
+            if (down > 0) {
+                this._stats.recordSpeedTest({
+                    ts: Math.floor(Date.now() / 1000),
+                    server: server.sponsor || server.name,
+                    pingMs: latency?.pingMs ?? 0,
+                    downMbps: down,
+                    upMbps: up,
+                });
+                this._stats.save();
+                Main.notify(this._name, _('Automatic speed test: \u2193 %s Mbps \u00b7 \u2191 %s Mbps').format(down.toFixed(1), up.toFixed(1)));
+            }
+        } catch (e) {
+            if (!isCancelled(e))
+                console.error('NetworkMonitor: Automatic speed test failed', e);
+        } finally {
+            test.cancel();
+            this._autoTestRunning = false;
+        }
     }
 
     private async _updatePowerState(): Promise<void> {
@@ -476,9 +628,9 @@ export class SpeedIndicator extends PanelMenu.Button {
         const custom = this._interfaceSettings.settings_schema.has_key('accent-color') &&
             this._interfaceSettings.get_string('accent-color') !== 'blue';
         if (custom)
-            this._popup.box.add_style_class_name('speed-meter-accent');
+            this._popup.box.add_style_class_name('network-monitor-accent');
         else
-            this._popup.box.remove_style_class_name('speed-meter-accent');
+            this._popup.box.remove_style_class_name('network-monitor-accent');
     }
 }
 

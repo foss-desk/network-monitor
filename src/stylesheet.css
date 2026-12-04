@@ -2,7 +2,7 @@
 
 /* Panel indicator */
 
-.speed-meter-box {
+.network-monitor-box {
     spacing: 5px;
     padding: 2px 7px;
     margin: 1px 2px;
@@ -10,11 +10,11 @@
     background-color: transparent;
 }
 
-.speed-meter-box:active {
+.network-monitor-box:active {
     background-color: rgba(255, 255, 255, 0.18);
 }
 
-.speed-meter-label {
+.network-monitor-label {
     font-variant-numeric: tabular-nums;
     font-size: 9.5pt;
     font-weight: 600;
@@ -22,42 +22,42 @@
     letter-spacing: 0.2px;
 }
 
-.speed-meter-download-label {
+.network-monitor-download-label {
     text-align: right;
     min-width: 60px;
     color: #4cd3e6;
 }
 
-.speed-meter-upload-label {
+.network-monitor-upload-label {
     text-align: left;
     min-width: 60px;
     color: #f78166;
 }
 
-.speed-meter-sep-label {
+.network-monitor-sep-label {
     text-align: center;
     color: rgba(255, 255, 255, 0.25);
     font-weight: 300;
     margin: 0 1px;
 }
 
-.speed-meter-single-label {
+.network-monitor-single-label {
     text-align: center;
     color: #f6f8fa;
 }
 
 /* Menu and dashboard header */
-.popup-menu-item.speed-meter-section {
+.popup-menu-item.network-monitor-section {
     padding: 0;
     margin: 0;
 }
 
-.speed-meter-menu-container {
+.network-monitor-menu-container {
     padding: 0;
     min-width: 360px;
 }
 
-.speed-meter-dashboard {
+.network-monitor-dashboard {
     background-color: transparent;
     border: none;
     border-radius: 0;
@@ -66,7 +66,7 @@
     overflow: hidden;
 }
 
-.speed-meter-dashboard-header {
+.network-monitor-dashboard-header {
     padding: 8px 10px 7px 10px;
     spacing: 6px;
     background-gradient-direction: vertical;
@@ -75,15 +75,15 @@
 }
 
 /* Network info */
-.speed-meter-network-info-grid {
+.network-monitor-network-info-grid {
     spacing: 5px;
 }
 
-.speed-meter-network-row {
+.network-monitor-network-row {
     spacing: 6px;
 }
 
-.speed-meter-info-card {
+.network-monitor-info-card {
     background-color: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 8px;
@@ -91,17 +91,17 @@
     spacing: 2px;
 }
 
-.speed-meter-info-badge-row {
+.network-monitor-info-badge-row {
     spacing: 4px;
     align-items: center;
 }
 
-.speed-meter-info-icon {
+.network-monitor-info-icon {
     icon-size: 12px;
     color: rgba(255, 255, 255, 0.5);
 }
 
-.speed-meter-info-label {
+.network-monitor-info-label {
     font-size: 6.8pt;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.45);
@@ -109,14 +109,14 @@
     letter-spacing: 0.2px;
 }
 
-.speed-meter-info-value {
+.network-monitor-info-value {
     font-size: 8.5pt;
     font-weight: 600;
     color: #ffffff;
 }
 
 /* Focused app */
-.speed-meter-app-tracker-bar {
+.network-monitor-app-tracker-bar {
     background-color: rgba(53, 132, 228, 0.12);
     border: 1px solid rgba(53, 132, 228, 0.25);
     border-radius: 7px;
@@ -125,12 +125,12 @@
     align-items: center;
 }
 
-.speed-meter-app-tracker-icon {
+.network-monitor-app-tracker-icon {
     icon-size: 12px;
     color: #3584e4;
 }
 
-.speed-meter-app-tracker-title {
+.network-monitor-app-tracker-title {
     font-size: 7.2pt;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.5);
@@ -138,7 +138,7 @@
     letter-spacing: 0.4px;
 }
 
-.speed-meter-app-tracker-name {
+.network-monitor-app-tracker-name {
     font-size: 8pt;
     font-weight: 700;
     color: #78aeed;
@@ -146,13 +146,13 @@
 
 /* Traffic graph and tabs */
 
-.speed-meter-graph-container {
+.network-monitor-graph-container {
     background-color: rgba(10, 14, 22, 0.7);
     padding: 6px 10px 8px 10px;
     border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.speed-meter-tabs-bar {
+.network-monitor-tabs-bar {
     background-color: rgba(255, 255, 255, 0.05);
     border-radius: 8px;
     padding: 2px;
@@ -160,31 +160,31 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.speed-meter-tab-button {
+.network-monitor-tab-button {
     background-color: transparent;
     border-radius: 7px;
     padding: 4px 10px;
 }
 
-.speed-meter-tab-button.speed-meter-tab-active {
+.network-monitor-tab-button.network-monitor-tab-active {
     background-gradient-direction: vertical;
     background-gradient-start: #3584e4;
     background-gradient-end: #1c71d8;
 
 }
 
-.speed-meter-tab-content {
+.network-monitor-tab-content {
     spacing: 6px;
     align-items: center;
     justify-content: center;
 }
 
-.speed-meter-tab-icon {
+.network-monitor-tab-icon {
     icon-size: 13px;
     color: #ffffff;
 }
 
-.speed-meter-tab-label {
+.network-monitor-tab-label {
     font-size: 8pt;
     font-weight: 700;
     color: #ffffff;
@@ -193,7 +193,7 @@
 
 /* Traffic totals */
 
-.speed-meter-stats-card {
+.network-monitor-stats-card {
     background-color: rgba(255, 255, 255, 0.035);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 12px;
@@ -202,37 +202,37 @@
 
 }
 
-.speed-meter-stat-row {
+.network-monitor-stat-row {
     spacing: 8px;
     padding: 5px 2px;
     align-items: center;
 }
 
-.speed-meter-stat-left {
+.network-monitor-stat-left {
     spacing: 6px;
     align-items: center;
 }
 
-.speed-meter-stat-bullet {
+.network-monitor-stat-bullet {
     width: 6px;
     height: 6px;
     border-radius: 9999px;
     margin-right: 2px;
 }
 
-.speed-meter-stat-label {
+.network-monitor-stat-label {
     font-weight: 600;
     font-size: 8.5pt;
     color: rgba(255, 255, 255, 0.75);
     letter-spacing: 0.2px;
 }
 
-.speed-meter-stat-right {
+.network-monitor-stat-right {
     spacing: 1px;
     align-items: flex-end;
 }
 
-.speed-meter-stat-value {
+.network-monitor-stat-value {
     font-family: monospace;
     font-variant-numeric: tabular-nums;
     font-size: 9.2pt;
@@ -240,14 +240,14 @@
     color: #ffffff;
 }
 
-.speed-meter-stat-sub {
+.network-monitor-stat-sub {
     font-family: monospace;
     font-variant-numeric: tabular-nums;
     font-size: 7.5pt;
     color: rgba(255, 255, 255, 0.45);
 }
 
-.speed-meter-stat-divider {
+.network-monitor-stat-divider {
     height: 1px;
     background-color: rgba(255, 255, 255, 0.05);
     margin: 1px 0;
@@ -255,12 +255,12 @@
 
 /* Action buttons */
 
-.speed-meter-actions-bar {
+.network-monitor-actions-bar {
     spacing: 6px;
     margin: 3px 6px 4px 6px;
 }
 
-.speed-meter-button {
+.network-monitor-button {
     background-color: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 8px;
@@ -268,29 +268,29 @@
     margin: 0;
 }
 
-.speed-meter-button:active {
+.network-monitor-button:active {
     background-color: rgba(255, 255, 255, 0.16);
 }
 
-.speed-meter-speedtest-btn {
+.network-monitor-speedtest-btn {
     background-gradient-direction: horizontal;
     background-gradient-start: rgba(0, 210, 255, 0.15);
     background-gradient-end: rgba(53, 132, 228, 0.15);
     border-color: rgba(0, 210, 255, 0.35);
 }
 
-.speed-meter-button-content {
+.network-monitor-button-content {
     spacing: 6px;
     align-items: center;
     justify-content: center;
 }
 
-.speed-meter-button-icon {
+.network-monitor-button-icon {
     icon-size: 14px;
     color: #ffffff;
 }
 
-.speed-meter-button-label {
+.network-monitor-button-label {
     font-weight: 700;
     font-size: 8.5pt;
     color: #ffffff;
@@ -299,7 +299,7 @@
 
 /* Speed test page */
 
-.speed-meter-st-panel {
+.network-monitor-st-panel {
     background-color: transparent;
     border: none;
     border-radius: 0;
@@ -307,40 +307,40 @@
     padding: 0;
 }
 
-.speed-meter-st-box {
+.network-monitor-st-box {
     padding: 14px 16px;
     spacing: 12px;
 }
 
-.speed-meter-st-header {
+.network-monitor-st-header {
     spacing: 10px;
 }
 
-.speed-meter-st-back {
+.network-monitor-st-back {
     padding: 6px;
     border-radius: 9999px;
     background-color: rgba(255, 255, 255, 0.06);
     color: rgba(255, 255, 255, 0.85);
 }
 
-.speed-meter-st-back:hover,
-.speed-meter-st-back:focus {
+.network-monitor-st-back:hover,
+.network-monitor-st-back:focus {
     background-color: rgba(255, 255, 255, 0.12);
 }
 
-.speed-meter-st-title {
+.network-monitor-st-title {
     font-size: 12pt;
     font-weight: 800;
     color: #ffffff;
 }
 
-.speed-meter-st-subtitle {
+.network-monitor-st-subtitle {
     font-size: 8pt;
     color: rgba(255, 255, 255, 0.45);
 }
 
 /* Server picker */
-.speed-meter-st-server {
+.network-monitor-st-server {
     padding: 10px 12px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.05);
@@ -348,80 +348,80 @@
     color: rgba(255, 255, 255, 0.6);
 }
 
-.speed-meter-st-server:hover,
-.speed-meter-st-server:focus,
-.speed-meter-st-server.open {
+.network-monitor-st-server:hover,
+.network-monitor-st-server:focus,
+.network-monitor-st-server.open {
     background-color: rgba(255, 255, 255, 0.09);
 }
 
-.speed-meter-st-server-row {
+.network-monitor-st-server-row {
     spacing: 10px;
 }
 
-.speed-meter-st-server-icon {
+.network-monitor-st-server-icon {
     icon-size: 18px;
     color: rgba(255, 255, 255, 0.7);
 }
 
-.speed-meter-st-server-name {
+.network-monitor-st-server-name {
     font-size: 10pt;
     font-weight: 700;
     color: #ffffff;
 }
 
-.speed-meter-st-server-detail {
+.network-monitor-st-server-detail {
     font-size: 8pt;
     color: rgba(255, 255, 255, 0.5);
 }
 
-.speed-meter-st-server-scroll {
+.network-monitor-st-server-scroll {
     max-height: 220px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.speed-meter-st-server-list {
+.network-monitor-st-server-list {
     padding: 4px;
     spacing: 2px;
 }
 
-.speed-meter-st-server-section {
+.network-monitor-st-server-section {
     padding: 8px 10px 2px;
     font-size: 8pt;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.45);
 }
 
-.speed-meter-st-server-item {
+.network-monitor-st-server-item {
     padding: 8px 10px;
     border-radius: 8px;
     color: rgba(255, 255, 255, 0.8);
 }
 
-.speed-meter-st-server-item:hover,
-.speed-meter-st-server-item:focus {
+.network-monitor-st-server-item:hover,
+.network-monitor-st-server-item:focus {
     background-color: rgba(255, 255, 255, 0.07);
 }
 
-.speed-meter-st-server-item.selected {
+.network-monitor-st-server-item.selected {
     background-color: rgba(53, 132, 228, 0.18);
 }
 
 /* Live value: follows the running phase */
-.speed-meter-st-hero {
+.network-monitor-st-hero {
     padding: 6px 0 2px;
     spacing: 2px;
 }
 
-.speed-meter-st-hero-caption {
+.network-monitor-st-hero-caption {
     font-size: 9pt;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.55);
     text-align: center;
 }
 
-.speed-meter-st-hero-value {
+.network-monitor-st-hero-value {
     font-size: 34pt;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
@@ -429,65 +429,65 @@
     text-align: center;
 }
 
-.speed-meter-st-hero-value.speed-meter-st-idle {
+.network-monitor-st-hero-value.network-monitor-st-idle {
     color: rgba(255, 255, 255, 0.25);
 }
 
-.speed-meter-st-hero-unit {
+.network-monitor-st-hero-unit {
     font-size: 9pt;
     color: rgba(255, 255, 255, 0.5);
     text-align: center;
 }
 
-.speed-meter-st-hero-value.speed-meter-st-download,
-.speed-meter-st-result-value.speed-meter-st-download {
+.network-monitor-st-hero-value.network-monitor-st-download,
+.network-monitor-st-result-value.network-monitor-st-download {
     color: #00d2ff;
 }
 
-.speed-meter-st-hero-value.speed-meter-st-upload,
-.speed-meter-st-result-value.speed-meter-st-upload {
+.network-monitor-st-hero-value.network-monitor-st-upload,
+.network-monitor-st-result-value.network-monitor-st-upload {
     color: #e056fd;
 }
 
-.speed-meter-st-progress-track {
+.network-monitor-st-progress-track {
     height: 4px;
     margin-top: 10px;
     border-radius: 9999px;
     background-color: rgba(255, 255, 255, 0.08);
 }
 
-.speed-meter-st-progress-fill {
+.network-monitor-st-progress-fill {
     height: 4px;
     border-radius: 9999px;
 }
 
-.speed-meter-st-progress-fill.speed-meter-st-download {
+.network-monitor-st-progress-fill.network-monitor-st-download {
     background-color: #00d2ff;
 }
 
-.speed-meter-st-progress-fill.speed-meter-st-upload {
+.network-monitor-st-progress-fill.network-monitor-st-upload {
     background-color: #e056fd;
 }
 
 /* Results */
-.speed-meter-st-results {
+.network-monitor-st-results {
     padding: 10px 6px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.speed-meter-st-result {
+.network-monitor-st-result {
     spacing: 3px;
 }
 
-.speed-meter-st-result-title {
+.network-monitor-st-result-title {
     font-size: 7.5pt;
     color: rgba(255, 255, 255, 0.5);
     text-align: center;
 }
 
-.speed-meter-st-result-value {
+.network-monitor-st-result-value {
     font-size: 10pt;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -495,14 +495,79 @@
     text-align: center;
 }
 
-.speed-meter-st-status {
+.network-monitor-st-status {
     font-size: 9pt;
     color: rgba(255, 255, 255, 0.65);
     text-align: center;
 }
 
+.network-monitor-st-graph {
+    margin-top: 6px;
+}
+
+.network-monitor-st-verdict {
+    spacing: 4px;
+    padding-top: 10px;
+}
+
+.network-monitor-st-verdict-title {
+    font-size: 9.5pt;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.network-monitor-st-verdict-server {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.55);
+    padding-bottom: 2px;
+}
+
+.network-monitor-st-cap-row {
+    spacing: 8px;
+}
+
+.network-monitor-st-cap-mark-ok {
+    font-size: 9pt;
+    font-weight: bold;
+    color: #2ec27e;
+    width: 14px;
+}
+
+.network-monitor-st-cap-mark-no {
+    font-size: 9pt;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.35);
+    width: 14px;
+}
+
+.network-monitor-st-cap-label {
+    font-size: 9pt;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.network-monitor-st-cap-hint {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.network-monitor-st-history {
+    spacing: 3px;
+    padding-top: 10px;
+}
+
+.network-monitor-st-history-title {
+    font-size: 9pt;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.network-monitor-st-history-row {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.6);
+}
+
 /* Start / Cancel / Run again */
-.speed-meter-st-action {
+.network-monitor-st-action {
     padding: 11px 16px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.08);
@@ -510,25 +575,25 @@
     font-weight: 700;
 }
 
-.speed-meter-st-action:hover,
-.speed-meter-st-action:focus {
+.network-monitor-st-action:hover,
+.network-monitor-st-action:focus {
     background-color: rgba(255, 255, 255, 0.14);
 }
 
-.speed-meter-st-action.primary {
+.network-monitor-st-action.primary {
     background-color: #3584e4;
 }
 
-.speed-meter-st-action.primary:hover,
-.speed-meter-st-action.primary:focus {
+.network-monitor-st-action.primary:hover,
+.network-monitor-st-action.primary:focus {
     background-color: #4a90e8;
 }
 
-.speed-meter-st-action.primary:active {
+.network-monitor-st-action.primary:active {
     background-color: #1c71d8;
 }
 
-.speed-meter-st-action-content {
+.network-monitor-st-action-content {
     spacing: 8px;
 }
 
@@ -537,7 +602,7 @@
 
 /* Dashboard header */
 
-.light-mode .speed-meter-dashboard-header {
+.light-mode .network-monitor-dashboard-header {
     background: transparent;
     background-color: transparent;
     background-gradient-start: transparent;
@@ -545,228 +610,256 @@
 }
 
 /* Network info */
-.light-mode .speed-meter-info-card {
+.light-mode .network-monitor-info-card {
     background-color: #f6f8fa;
     border: 1px solid #e1e4e8;
 }
 
-.light-mode .speed-meter-info-icon {
+.light-mode .network-monitor-info-icon {
     color: #57606a;
 }
 
-.light-mode .speed-meter-info-label {
+.light-mode .network-monitor-info-label {
     color: #57606a;
 }
 
-.light-mode .speed-meter-info-value {
+.light-mode .network-monitor-info-value {
     color: #1f2328;
 }
 
 /* Focused app */
-.light-mode .speed-meter-app-tracker-bar {
+.light-mode .network-monitor-app-tracker-bar {
     background-color: #f0f7ff;
     border: 1px solid #d0e7ff;
 }
 
-.light-mode .speed-meter-app-tracker-icon {
+.light-mode .network-monitor-app-tracker-icon {
     color: #0969da;
 }
 
-.light-mode .speed-meter-app-tracker-title {
+.light-mode .network-monitor-app-tracker-title {
     color: #57606a;
 }
 
-.light-mode .speed-meter-app-tracker-name {
+.light-mode .network-monitor-app-tracker-name {
     color: #0969da;
 }
 
 /* Traffic graph */
-.light-mode .speed-meter-graph-container {
+.light-mode .network-monitor-graph-container {
     background-color: #ffffff;
     border-top: 1px solid #e1e4e8;
 }
 
 /* Graph tabs */
-.light-mode .speed-meter-tabs-bar {
+.light-mode .network-monitor-tabs-bar {
     background-color: #f6f8fa;
     border: 1px solid #e1e4e8;
 }
 
-.light-mode .speed-meter-tab-button {
+.light-mode .network-monitor-tab-button {
     background-color: transparent;
 }
 
-.light-mode .speed-meter-tab-icon,
-.light-mode .speed-meter-tab-label {
+.light-mode .network-monitor-tab-icon,
+.light-mode .network-monitor-tab-label {
     color: #57606a;
 }
 
-.light-mode .speed-meter-tab-button.speed-meter-tab-active,
-.speed-meter-tab-button.speed-meter-tab-active {
+.light-mode .network-monitor-tab-button.network-monitor-tab-active,
+.network-monitor-tab-button.network-monitor-tab-active {
     background-gradient-direction: vertical;
     background-gradient-start: #0969da;
     background-gradient-end: #0550ae;
 }
 
-.light-mode .speed-meter-tab-active .speed-meter-tab-icon,
-.light-mode .speed-meter-tab-active .speed-meter-tab-label {
+.light-mode .network-monitor-tab-active .network-monitor-tab-icon,
+.light-mode .network-monitor-tab-active .network-monitor-tab-label {
     color: #ffffff;
 }
 
 /* Traffic totals */
-.light-mode .speed-meter-stats-card {
+.light-mode .network-monitor-stats-card {
     background-color: #ffffff;
     border: 1px solid #e1e4e8;
 }
 
-.light-mode .speed-meter-stat-label {
+.light-mode .network-monitor-stat-label {
     color: #24292f;
 }
 
-.light-mode .speed-meter-stat-value {
+.light-mode .network-monitor-stat-value {
     color: #1f2328;
 }
 
-.light-mode .speed-meter-stat-sub {
+.light-mode .network-monitor-stat-sub {
     color: #57606a;
 }
 
-.light-mode .speed-meter-stat-divider {
+.light-mode .network-monitor-stat-divider {
     background-color: #e1e4e8;
 }
 
 /* Action buttons */
-.light-mode .speed-meter-button {
+.light-mode .network-monitor-button {
     background-color: #f6f8fa;
     border: 1px solid #d0d7de;
 }
 
-.light-mode .speed-meter-button:active {
+.light-mode .network-monitor-button:active {
     background-color: #e9ecef;
 }
 
-.light-mode .speed-meter-button-icon,
-.light-mode .speed-meter-button-label {
+.light-mode .network-monitor-button-icon,
+.light-mode .network-monitor-button-label {
     color: #24292f;
 }
 
 /* Speed test button */
-.light-mode .speed-meter-speedtest-btn {
+.light-mode .network-monitor-speedtest-btn {
     background-gradient-direction: horizontal;
     background-gradient-start: #e0f2fe;
     background-gradient-end: #e0e7ff;
     border: 1px solid #bae6fd;
 }
 
-.light-mode .speed-meter-speedtest-btn .speed-meter-button-icon,
-.light-mode .speed-meter-speedtest-btn .speed-meter-button-label {
+.light-mode .network-monitor-speedtest-btn .network-monitor-button-icon,
+.light-mode .network-monitor-speedtest-btn .network-monitor-button-label {
     color: #0369a1;
 }
 
 /* Speed test page */
-.light-mode .speed-meter-st-back {
+.light-mode .network-monitor-st-back {
     background-color: rgba(0, 0, 0, 0.06);
     color: #24292f;
 }
 
-.light-mode .speed-meter-st-back:hover,
-.light-mode .speed-meter-st-back:focus {
+.light-mode .network-monitor-st-back:hover,
+.light-mode .network-monitor-st-back:focus {
     background-color: rgba(0, 0, 0, 0.1);
 }
 
-.light-mode .speed-meter-st-title,
-.light-mode .speed-meter-st-server-name,
-.light-mode .speed-meter-st-hero-value,
-.light-mode .speed-meter-st-result-value {
+.light-mode .network-monitor-st-title,
+.light-mode .network-monitor-st-server-name,
+.light-mode .network-monitor-st-hero-value,
+.light-mode .network-monitor-st-result-value {
     color: #1f2328;
 }
 
-.light-mode .speed-meter-st-subtitle,
-.light-mode .speed-meter-st-server-detail,
-.light-mode .speed-meter-st-server-icon,
-.light-mode .speed-meter-st-hero-caption,
-.light-mode .speed-meter-st-hero-unit,
-.light-mode .speed-meter-st-result-title,
-.light-mode .speed-meter-st-server-section,
-.light-mode .speed-meter-st-status {
+.light-mode .network-monitor-st-subtitle,
+.light-mode .network-monitor-st-server-detail,
+.light-mode .network-monitor-st-server-icon,
+.light-mode .network-monitor-st-hero-caption,
+.light-mode .network-monitor-st-hero-unit,
+.light-mode .network-monitor-st-result-title,
+.light-mode .network-monitor-st-server-section,
+.light-mode .network-monitor-st-status {
     color: #57606a;
 }
 
-.light-mode .speed-meter-st-server,
-.light-mode .speed-meter-st-server-scroll,
-.light-mode .speed-meter-st-results {
+.light-mode .network-monitor-st-history-title {
+    color: #1f2328;
+}
+
+.light-mode .network-monitor-st-history-row {
+    color: #57606a;
+}
+
+.light-mode .network-monitor-st-verdict-title {
+    color: #1f2328;
+}
+
+.light-mode .network-monitor-st-verdict-server {
+    color: #57606a;
+}
+
+.light-mode .network-monitor-st-cap-mark-no {
+    color: rgba(0, 0, 0, 0.35);
+}
+
+.light-mode .network-monitor-st-cap-label {
+    color: #1f2328;
+}
+
+.light-mode .network-monitor-st-cap-hint {
+    color: #57606a;
+}
+
+.light-mode .network-monitor-st-server,
+.light-mode .network-monitor-st-server-scroll,
+.light-mode .network-monitor-st-results {
     background-color: #f6f8fa;
     border-color: #e1e4e8;
 }
 
-.light-mode .speed-meter-st-server:hover,
-.light-mode .speed-meter-st-server:focus,
-.light-mode .speed-meter-st-server.open {
+.light-mode .network-monitor-st-server:hover,
+.light-mode .network-monitor-st-server:focus,
+.light-mode .network-monitor-st-server.open {
     background-color: #eef1f4;
 }
 
-.light-mode .speed-meter-st-server-item {
+.light-mode .network-monitor-st-server-item {
     color: #1f2328;
 }
 
-.light-mode .speed-meter-st-server-item:hover,
-.light-mode .speed-meter-st-server-item:focus {
+.light-mode .network-monitor-st-server-item:hover,
+.light-mode .network-monitor-st-server-item:focus {
     background-color: rgba(0, 0, 0, 0.05);
 }
 
-.light-mode .speed-meter-st-server-item.selected {
+.light-mode .network-monitor-st-server-item.selected {
     background-color: rgba(9, 105, 218, 0.1);
 }
 
-.light-mode .speed-meter-st-hero-value.speed-meter-st-idle {
+.light-mode .network-monitor-st-hero-value.network-monitor-st-idle {
     color: rgba(0, 0, 0, 0.2);
 }
 
-.light-mode .speed-meter-st-hero-value.speed-meter-st-download,
-.light-mode .speed-meter-st-result-value.speed-meter-st-download {
+.light-mode .network-monitor-st-hero-value.network-monitor-st-download,
+.light-mode .network-monitor-st-result-value.network-monitor-st-download {
     color: #0284c7;
 }
 
-.light-mode .speed-meter-st-hero-value.speed-meter-st-upload,
-.light-mode .speed-meter-st-result-value.speed-meter-st-upload {
+.light-mode .network-monitor-st-hero-value.network-monitor-st-upload,
+.light-mode .network-monitor-st-result-value.network-monitor-st-upload {
     color: #c026d3;
 }
 
-.light-mode .speed-meter-st-progress-track {
+.light-mode .network-monitor-st-progress-track {
     background-color: rgba(0, 0, 0, 0.08);
 }
 
-.light-mode .speed-meter-st-progress-fill.speed-meter-st-download {
+.light-mode .network-monitor-st-progress-fill.network-monitor-st-download {
     background-color: #0284c7;
 }
 
-.light-mode .speed-meter-st-progress-fill.speed-meter-st-upload {
+.light-mode .network-monitor-st-progress-fill.network-monitor-st-upload {
     background-color: #c026d3;
 }
 
-.light-mode .speed-meter-st-action {
+.light-mode .network-monitor-st-action {
     background-color: rgba(0, 0, 0, 0.06);
     color: #1f2328;
 }
 
-.light-mode .speed-meter-st-action:hover,
-.light-mode .speed-meter-st-action:focus {
+.light-mode .network-monitor-st-action:hover,
+.light-mode .network-monitor-st-action:focus {
     background-color: rgba(0, 0, 0, 0.1);
 }
 
-.light-mode .speed-meter-st-action.primary {
+.light-mode .network-monitor-st-action.primary {
     background-color: #3584e4;
     color: #ffffff;
 }
 
-.light-mode .speed-meter-st-action.primary:hover,
-.light-mode .speed-meter-st-action.primary:focus {
+.light-mode .network-monitor-st-action.primary:hover,
+.light-mode .network-monitor-st-action.primary:focus {
     background-color: #4a90e8;
 }
 
 /* Connection quality strip */
 
-.speed-meter-quality-strip {
+.network-monitor-quality-strip {
     background-color: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 8px;
@@ -775,24 +868,24 @@
     align-items: center;
 }
 
-.speed-meter-quality-icon {
+.network-monitor-quality-icon {
     icon-size: 12px;
     color: rgba(255, 255, 255, 0.4);
 }
 
-.speed-meter-quality-badge {
+.network-monitor-quality-badge {
     font-size: 8pt;
     font-weight: 800;
     letter-spacing: 0.4px;
 }
 
-.speed-meter-quality-measuring { color: rgba(255, 255, 255, 0.4); }
-.speed-meter-quality-excellent { color: #2ec27e; }
-.speed-meter-quality-good { color: #3584e4; }
-.speed-meter-quality-fair { color: #e9a84c; }
-.speed-meter-quality-poor { color: #e01b24; }
+.network-monitor-quality-measuring { color: rgba(255, 255, 255, 0.4); }
+.network-monitor-quality-excellent { color: #2ec27e; }
+.network-monitor-quality-good { color: #3584e4; }
+.network-monitor-quality-fair { color: #e9a84c; }
+.network-monitor-quality-poor { color: #e01b24; }
 
-.speed-meter-quality-key {
+.network-monitor-quality-key {
     font-size: 7.5pt;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.4);
@@ -800,43 +893,43 @@
     letter-spacing: 0.2px;
 }
 
-.speed-meter-quality-val {
+.network-monitor-quality-val {
     font-size: 8.5pt;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.85);
 }
 
 /* Light theme */
-.light-mode .speed-meter-quality-strip {
+.light-mode .network-monitor-quality-strip {
     background-color: rgba(0, 0, 0, 0.06);
     border-color: rgba(0, 0, 0, 0.08);
 }
 
-.light-mode .speed-meter-quality-icon {
+.light-mode .network-monitor-quality-icon {
     color: rgba(0, 0, 0, 0.3);
 }
 
-.light-mode .speed-meter-quality-measuring { color: rgba(0, 0, 0, 0.35); }
+.light-mode .network-monitor-quality-measuring { color: rgba(0, 0, 0, 0.35); }
 
-.light-mode .speed-meter-quality-key {
+.light-mode .network-monitor-quality-key {
     color: rgba(0, 0, 0, 0.4);
 }
 
-.light-mode .speed-meter-quality-val {
+.light-mode .network-monitor-quality-val {
     color: rgba(0, 0, 0, 0.85);
 }
 
 /* Accents other than blue (GNOME 47+). Blue is the default styling above; the others are
    derived from the system accent the same way the old hand-picked shades were: text lightened
    on the dark popup, mixed with black on the light one. */
-.speed-meter-accent .speed-meter-app-tracker-bar {
+.network-monitor-accent .network-monitor-app-tracker-bar {
     background-color: st-transparentize(-st-accent-color, 0.88);
     border-color: st-transparentize(-st-accent-color, 0.75);
 }
-.speed-meter-accent .speed-meter-app-tracker-icon { color: -st-accent-color; }
-.speed-meter-accent .speed-meter-app-tracker-name { color: st-lighten(-st-accent-color, 15%); }
-.light-mode.speed-meter-accent .speed-meter-app-tracker-name { color: st-mix(-st-accent-color, #000000, 55%); }
-.speed-meter-accent .speed-meter-tab-button.speed-meter-tab-active {
+.network-monitor-accent .network-monitor-app-tracker-icon { color: -st-accent-color; }
+.network-monitor-accent .network-monitor-app-tracker-name { color: st-lighten(-st-accent-color, 15%); }
+.light-mode.network-monitor-accent .network-monitor-app-tracker-name { color: st-mix(-st-accent-color, #000000, 55%); }
+.network-monitor-accent .network-monitor-tab-button.network-monitor-tab-active {
     background-gradient-start: -st-accent-color;
     background-gradient-end: st-darken(-st-accent-color, 7%);
 }

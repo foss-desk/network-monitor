@@ -1,6 +1,6 @@
-# Contributing to Internet Speed Meter
+# Contributing to Network Monitor
 
-First off, thank you for considering contributing to Internet Speed Meter! It's people like you that make the open-source community such a great place to learn, inspire, and create.
+First off, thank you for considering contributing to Network Monitor! It's people like you that make the open-source community such a great place to learn, inspire, and create.
 
 ## Code of Conduct
 
@@ -10,7 +10,7 @@ This project and everyone participating in it is governed by a Code of Conduct. 
 
 ### Reporting Bugs
 
-This section guides you through submitting a bug report for Internet Speed Meter. Following these guidelines helps maintainers and the community understand your report, reproduce the behavior, and find related reports.
+This section guides you through submitting a bug report for Network Monitor. Following these guidelines helps maintainers and the community understand your report, reproduce the behavior, and find related reports.
 
 * **Check for existing issues** to see if the problem has already been reported.
 * **Use a clear and descriptive title** for the issue.
@@ -22,12 +22,12 @@ This section guides you through submitting a bug report for Internet Speed Meter
 
 ### Suggesting Enhancements
 
-This section guides you through submitting an enhancement suggestion for Internet Speed Meter, including completely new features and minor improvements to existing functionality.
+This section guides you through submitting an enhancement suggestion for Network Monitor, including completely new features and minor improvements to existing functionality.
 
 * **Check for existing issues** to see if the enhancement has already been suggested.
 * **Use a clear and descriptive title** for the suggestion.
 * **Provide a step-by-step description of the suggested enhancement** in as many details as possible.
-* **Explain why this enhancement would be useful** to most Internet Speed Meter users.
+* **Explain why this enhancement would be useful** to most Network Monitor users.
 
 ### Your First Code Contribution
 
@@ -45,7 +45,7 @@ Unsure where to begin? You can start by looking through these `good first issue`
 
 ## Translations
 
-1. Copy `po/speed-meter@mojahid.lunecode.com.pot` to `po/<lang>.po` (e.g. `po/de.po`), or run `msginit -i po/speed-meter@mojahid.lunecode.com.pot -o po/de.po -l de`.
+1. Copy `po/network-monitor@mojahid.lunecode.com.pot` to `po/<lang>.po` (e.g. `po/de.po`), or run `msginit -i po/network-monitor@mojahid.lunecode.com.pot -o po/de.po -l de`.
 2. Fill in the `msgstr` entries. Keep placeholders such as `%s`, `%d` and `%%` exactly as they are.
 3. Check it with `msgfmt --check po/de.po`, then run `make install` to try it.
 4. Open a pull request with the new `.po` file, or send it to MD Mojahid <aammojahid@gmail.com>.

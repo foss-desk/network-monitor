@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (c) 2026 MD Mojahid <aammojahid@gmail.com>
 
+import Cairo from 'cairo';
 import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
+import PangoCairo from 'gi://PangoCairo';
 import St from 'gi://St';
 
 import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -13,6 +16,7 @@ import { VERTICAL } from './compat.js';
 import { N_ } from './format.js';
 import { isCancelled } from './network.js';
 import { Direction, Server, SpeedTest } from './speedtest.js';
+import { StatsManager } from './stats.js';
 
 const DOWNLOAD_DURATION_MS = 7000;
 const UPLOAD_DURATION_MS = 6000;
@@ -43,10 +47,10 @@ const REGIONS: Region[] = [
 ];
 
 function createResult(title: string): { cell: St.BoxLayout; value: St.Label } {
-    const cell = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'speed-meter-st-result' });
+    const cell = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-result' });
     // Labels fill the cell (centered by text-align): St's natural width is too narrow for letter-spaced text.
-    cell.add_child(new St.Label({ text: title, style_class: 'speed-meter-st-result-title' }));
-    const value = new St.Label({ text: '--', style_class: 'speed-meter-st-result-value' });
+    cell.add_child(new St.Label({ text: title, style_class: 'network-monitor-st-result-title' }));
+    const value = new St.Label({ text: '--', style_class: 'network-monitor-st-result-value' });
     cell.add_child(value);
     return { cell, value };
 }
@@ -55,6 +59,99 @@ function describePlace(server: Server): string {
     const place = [server.name, server.country].filter(Boolean).join(', ');
     return [place, _('%d km').format(Math.round(server.distanceKm))].filter(Boolean).join(' · ');
 }
+
+// Live throughput strip shown while a test runs: the instantaneous Mbps
+// samples of the current phase as a filled wave, with the peak labelled.
+class TestGraph extends St.DrawingArea {
+    static {
+        GObject.registerClass({ GTypeName: 'NetworkMonitorTestGraph' }, this);
+    }
+
+    private _samples: number[] = [];
+    private _color: [number, number, number] = [0.0, 0.82, 1.0];
+
+    constructor() {
+        super({ x_expand: true, style_class: 'network-monitor-st-graph' });
+        this.set_size(300, 56);
+    }
+
+    begin(phase: 'download' | 'upload'): void {
+        this._samples = [];
+        this._color = phase === 'download' ? [0.0, 0.82, 1.0] : [0.97, 0.34, 0.99];
+        this.queue_repaint();
+    }
+
+    clearGraph(): void {
+        this._samples = [];
+        this.queue_repaint();
+    }
+
+    push(value: number): void {
+        this._samples.push(Math.max(0, value));
+        if (this._samples.length > 400)
+            this._samples.shift();
+        this.queue_repaint();
+    }
+
+    vfunc_repaint(): void {
+        const cr = this.get_context();
+        const [width, height] = this.get_surface_size();
+        cr.setSourceRGBA(1, 1, 1, 0.06);
+        cr.setLineWidth(0.75);
+        for (let i = 1; i <= 2; i++) {
+            const y = height / 3 * i;
+            cr.moveTo(0, y);
+            cr.lineTo(width, y);
+            cr.stroke();
+        }
+        if (this._samples.length > 1) {
+            const peak = Math.max(...this._samples, 1);
+            const step = width / Math.max(60, this._samples.length - 1);
+            cr.moveTo(0, height);
+            this._samples.forEach((value, i) => {
+                cr.lineTo(i * step, height - 2 - value / peak * (height - 14));
+            });
+            cr.lineTo((this._samples.length - 1) * step, height);
+            cr.closePath();
+            const fill = new Cairo.LinearGradient(0, 0, 0, height);
+            fill.addColorStopRGBA(0, ...this._color, 0.4);
+            fill.addColorStopRGBA(1, ...this._color, 0.02);
+            cr.setSource(fill);
+            cr.fill();
+            cr.moveTo(0, height - 2 - this._samples[0] / peak * (height - 14));
+            this._samples.forEach((value, i) => {
+                cr.lineTo(i * step, height - 2 - value / peak * (height - 14));
+            });
+            cr.setSourceRGBA(...this._color, 1);
+            cr.setLineWidth(1.6);
+            cr.stroke();
+            const layout = PangoCairo.create_layout(cr);
+            const font = Pango.FontDescription.from_string('Sans');
+            font.set_absolute_size(8.5 * Pango.SCALE);
+            layout.set_font_description(font);
+            layout.set_text(_('Peak: %s Mbps').format(peak.toFixed(1)), -1);
+            const [textWidth] = layout.get_pixel_size();
+            cr.setSourceRGBA(1, 1, 1, 0.55);
+            cr.moveTo(width - textWidth - 4, 2);
+            PangoCairo.show_layout(cr, layout);
+        }
+        cr.$dispose();
+    }
+}
+
+interface Capability {
+    label: string;
+    hint: string;
+    ok: (down: number, up: number, pingMs: number) => boolean;
+}
+
+const CAPABILITIES: Capability[] = [
+    { label: N_('4K streaming'), hint: N_('Needs ↓ 25 Mbps'), ok: down => down >= 25 },
+    { label: N_('HD streaming'), hint: N_('Needs ↓ 5 Mbps'), ok: down => down >= 5 },
+    { label: N_('Video calls'), hint: N_('Needs ↓ 3 · ↑ 3 Mbps'), ok: (down, up) => down >= 3 && up >= 3 },
+    { label: N_('Online gaming'), hint: N_('Needs ping under 50 ms'), ok: (_down, _up, ping) => ping > 0 && ping < 50 },
+    { label: N_('Large downloads'), hint: N_('Needs ↓ 50 Mbps'), ok: down => down >= 50 },
+];
 
 function rating(downMbps: number): string {
     if (downMbps <= 0)
@@ -69,11 +166,12 @@ function rating(downMbps: number): string {
 // Speed test page of the menu: pick a server, then press Start.
 export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
     static {
-        GObject.registerClass({ GTypeName: 'SpeedMeterSpeedTestPanel' }, this);
+        GObject.registerClass({ GTypeName: 'NetworkMonitorSpeedTestPanel' }, this);
     }
 
     private _test: SpeedTest | null = null;
     private _lister: SpeedTest | null = null;
+    private _destroyed = false;
     private _servers: Server[] = [];
     // Both null means Automatic (best nearby server).
     private _selected: Server | null = null;
@@ -98,20 +196,28 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
     private _actionButton: St.Button;
     private _actionIcon: St.Icon;
     private _actionLabel: St.Label;
+    private _stats: StatsManager | null;
+    private _historyBox: St.BoxLayout;
+    private _graph: TestGraph;
+    private _verdictBox: St.BoxLayout;
+    private _verdictServer: St.Label;
+    private _capMarks: St.Label[] = [];
 
-    constructor(onBack: () => void) {
-        super({ reactive: false, can_focus: false, style_class: 'speed-meter-st-panel' });
+    constructor(onBack: () => void, stats: StatsManager | null = null) {
+        super({ reactive: false, can_focus: false, style_class: 'network-monitor-st-panel' });
+        this._stats = stats;
         this.connect('destroy', () => {
+            this._destroyed = true;
             this._test?.cancel();
             this._lister?.cancel();
         });
 
-        const box = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'speed-meter-st-box' });
+        const box = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-box' });
         this.add_child(box);
 
-        const header = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-st-header' });
+        const header = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-st-header' });
         const backButton = new St.Button({
-            style_class: 'speed-meter-st-back',
+            style_class: 'network-monitor-st-back',
             child: new St.Icon({ icon_name: 'go-previous-symbolic', icon_size: 16 }),
             y_align: Clutter.ActorAlign.CENTER,
             can_focus: true,
@@ -122,28 +228,28 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
             onBack();
         });
         const titles = new St.BoxLayout({ ...VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER });
-        titles.add_child(new St.Label({ text: _('Speed Test'), style_class: 'speed-meter-st-title' }));
-        titles.add_child(new St.Label({ text: _('via public speedtest.net servers'), style_class: 'speed-meter-st-subtitle' }));
+        titles.add_child(new St.Label({ text: _('Speed Test'), style_class: 'network-monitor-st-title' }));
+        titles.add_child(new St.Label({ text: _('via public speedtest.net servers'), style_class: 'network-monitor-st-subtitle' }));
         header.add_child(backButton);
         header.add_child(titles);
         box.add_child(header);
 
-        this._serverName = new St.Label({ style_class: 'speed-meter-st-server-name' });
-        this._serverDetail = new St.Label({ style_class: 'speed-meter-st-server-detail' });
+        this._serverName = new St.Label({ style_class: 'network-monitor-st-server-name' });
+        this._serverDetail = new St.Label({ style_class: 'network-monitor-st-server-detail' });
         this._serverArrow = new St.Icon({ icon_name: 'pan-down-symbolic', icon_size: 16, y_align: Clutter.ActorAlign.CENTER });
         const serverText = new St.BoxLayout({ ...VERTICAL, x_expand: true, y_align: Clutter.ActorAlign.CENTER });
         serverText.add_child(this._serverName);
         serverText.add_child(this._serverDetail);
-        const serverRow = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-st-server-row' });
+        const serverRow = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-st-server-row' });
         serverRow.add_child(new St.Icon({
             icon_name: 'network-server-symbolic',
-            style_class: 'speed-meter-st-server-icon',
+            style_class: 'network-monitor-st-server-icon',
             y_align: Clutter.ActorAlign.CENTER,
         }));
         serverRow.add_child(serverText);
         serverRow.add_child(this._serverArrow);
         this._serverButton = new St.Button({
-            style_class: 'speed-meter-st-server',
+            style_class: 'network-monitor-st-server',
             child: serverRow,
             x_expand: true,
             can_focus: true,
@@ -152,9 +258,9 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
         this._serverButton.connect('clicked', () => this._setServerListOpen(!this._serverScroll.visible));
         box.add_child(this._serverButton);
 
-        this._serverList = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'speed-meter-st-server-list' });
+        this._serverList = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-server-list' });
         this._serverScroll = new St.ScrollView({
-            style_class: 'speed-meter-st-server-scroll',
+            style_class: 'network-monitor-st-server-scroll',
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             overlay_scrollbars: true,
@@ -164,31 +270,34 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
         });
         box.add_child(this._serverScroll);
 
-        const hero = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'speed-meter-st-hero' });
-        this._heroCaption = new St.Label({ style_class: 'speed-meter-st-hero-caption' });
-        this._heroValue = new St.Label({ style_class: 'speed-meter-st-hero-value' });
-        this._heroUnit = new St.Label({ style_class: 'speed-meter-st-hero-unit' });
+        const hero = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-hero' });
+        this._heroCaption = new St.Label({ style_class: 'network-monitor-st-hero-caption' });
+        this._heroValue = new St.Label({ style_class: 'network-monitor-st-hero-value' });
+        this._heroUnit = new St.Label({ style_class: 'network-monitor-st-hero-unit' });
         hero.add_child(this._heroCaption);
         hero.add_child(this._heroValue);
         hero.add_child(this._heroUnit);
         const progressTrack = new St.Widget({
-            style_class: 'speed-meter-st-progress-track',
+            style_class: 'network-monitor-st-progress-track',
             layout_manager: new Clutter.BinLayout(),
             x_expand: true,
         });
-        this._progressFill = new St.Widget({ style_class: 'speed-meter-st-progress-fill', x_expand: true, scale_x: 0 });
+        this._progressFill = new St.Widget({ style_class: 'network-monitor-st-progress-fill', x_expand: true, scale_x: 0 });
         progressTrack.add_child(this._progressFill);
         hero.add_child(progressTrack);
         box.add_child(hero);
 
-        const results = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-st-results' });
+        this._graph = new TestGraph();
+        box.add_child(this._graph);
+
+        const results = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-st-results' });
         const down = createResult(_('Download'));
         const up = createResult(_('Upload'));
         const ping = createResult(_('Ping'));
         const jitter = createResult(_('Jitter'));
         const loss = createResult(_('Loss'));
-        down.value.add_style_class_name('speed-meter-st-download');
-        up.value.add_style_class_name('speed-meter-st-upload');
+        down.value.add_style_class_name('network-monitor-st-download');
+        up.value.add_style_class_name('network-monitor-st-upload');
         for (const { cell } of [down, up, ping, jitter, loss])
             results.add_child(cell);
         this._downValue = down.value;
@@ -198,17 +307,33 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
         this._lossValue = loss.value;
         box.add_child(results);
 
-        this._statusLabel = new St.Label({ style_class: 'speed-meter-st-status', x_expand: true });
+        this._statusLabel = new St.Label({ style_class: 'network-monitor-st-status', x_expand: true });
         this._statusLabel.clutter_text.line_wrap = true;
         box.add_child(this._statusLabel);
 
+        // "What this connection can do" verdict card, filled in after a test.
+        this._verdictBox = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-verdict', visible: false });
+        this._verdictBox.add_child(new St.Label({ text: _('What this connection can do'), style_class: 'network-monitor-st-verdict-title' }));
+        this._verdictServer = new St.Label({ style_class: 'network-monitor-st-verdict-server' });
+        this._verdictBox.add_child(this._verdictServer);
+        for (const capability of CAPABILITIES) {
+            const row = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-st-cap-row' });
+            const mark = new St.Label({ text: '✗', style_class: 'network-monitor-st-cap-mark-no' });
+            this._capMarks.push(mark);
+            row.add_child(mark);
+            row.add_child(new St.Label({ text: _(capability.label), style_class: 'network-monitor-st-cap-label', x_expand: true }));
+            row.add_child(new St.Label({ text: _(capability.hint), style_class: 'network-monitor-st-cap-hint' }));
+            this._verdictBox.add_child(row);
+        }
+        box.add_child(this._verdictBox);
+
         this._actionIcon = new St.Icon({ icon_size: 16, y_align: Clutter.ActorAlign.CENTER });
         this._actionLabel = new St.Label({ y_align: Clutter.ActorAlign.CENTER });
-        const actionContent = new St.BoxLayout({ style_class: 'speed-meter-st-action-content', x_align: Clutter.ActorAlign.CENTER });
+        const actionContent = new St.BoxLayout({ style_class: 'network-monitor-st-action-content', x_align: Clutter.ActorAlign.CENTER });
         actionContent.add_child(this._actionIcon);
         actionContent.add_child(this._actionLabel);
         this._actionButton = new St.Button({
-            style_class: 'speed-meter-st-action',
+            style_class: 'network-monitor-st-action',
             child: actionContent,
             x_expand: true,
             can_focus: true,
@@ -220,6 +345,10 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
                 this._start();
         });
         box.add_child(this._actionButton);
+
+        this._historyBox = new St.BoxLayout({ ...VERTICAL, x_expand: true, style_class: 'network-monitor-st-history' });
+        box.add_child(this._historyBox);
+        this._refreshHistory();
 
         this._showIdle(_('Choose a server, then press Start.'), _('Start'));
         this._showServer(null);
@@ -242,6 +371,8 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
             if (this._lister === lister)
                 this._lister = null;
         }
+        if (this._destroyed)
+            return;
         this._rebuildServerList();
         this._showServer(this._selected);
     }
@@ -252,6 +383,8 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
         this._setServerListOpen(false);
         this._serverButton.reactive = false;
         this._setAction('process-stop-symbolic', _('Cancel'), false);
+        this._verdictBox.visible = false;
+        this._graph.clearGraph();
         for (const label of [this._downValue, this._upValue, this._pingValue, this._jitterValue, this._lossValue])
             label.text = '--';
 
@@ -284,29 +417,40 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
             this._statusLabel.text = _('Measuring upload speed…');
             const upMbps = await this._measure(test, server.host, 'upload', UPLOAD_DURATION_MS, this._upValue);
 
-            this._finish(downMbps, upMbps, pingText);
+            this._finish(downMbps, upMbps, pingText, {
+                server: server.sponsor || server.name,
+                pingMs: latency?.pingMs ?? 0,
+                serverDetail: _('Tested via %s · %s, %s · %s').format(
+                    server.sponsor || server.name, server.name, server.country,
+                    _('%d km').format(Math.round(server.distanceKm))),
+            });
         } catch (e) {
             // A cancelled test was already reset by _cancel() or by destroying the panel.
             if (isCancelled(e))
                 return;
-            console.error('SpeedMeter: Speed test failed', e);
+            console.error('NetworkMonitor: Speed test failed', e);
             this._finish(0, 0, null);
         } finally {
             if (this._test === test) {
                 this._test = null;
-                this._serverButton.reactive = true;
+                // The panel may already be destroyed (destroy cancels the test);
+                // writing to disposed actors only spams the journal.
+                if (!this._destroyed)
+                    this._serverButton.reactive = true;
             }
         }
     }
 
     private async _measure(test: SpeedTest, host: string, direction: Direction, durationMs: number, label: St.Label): Promise<number> {
         this._setHero(direction, direction === 'download' ? _('Download') : _('Upload'), '0.0', _('Mbps'));
-        this._progressFill.style_class = `speed-meter-st-progress-fill speed-meter-st-${direction}`;
+        this._progressFill.style_class = `network-monitor-st-progress-fill network-monitor-st-${direction}`;
         this._progressFill.ease({ scaleX: 1, duration: durationMs, mode: Clutter.AnimationMode.LINEAR });
+        this._graph.begin(direction);
 
         const mbps = await test.measureThroughput(host, direction, durationMs, value => {
             label.text = value.toFixed(1);
             this._heroValue.text = value.toFixed(1);
+            this._graph.push(value);
         });
         label.text = mbps > 0 ? mbps.toFixed(1) : '--';
         return mbps;
@@ -319,29 +463,77 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
         this._showIdle(_('Test cancelled.'), _('Start'));
     }
 
-    private _finish(downMbps: number, upMbps: number, ping: string | null): void {
+    private _finish(downMbps: number, upMbps: number, ping: string | null,
+        record?: { server: string; pingMs: number; serverDetail: string }): void {
         if (downMbps > 0) {
+            if (record)
+                this._showVerdict(downMbps, upMbps, record);
             this._setHero('download', _('Download'), downMbps.toFixed(1), _('Mbps'));
             this._statusLabel.text = rating(downMbps);
             this._setAction('view-refresh-symbolic', _('Run Again'), true);
             Main.notify(_('Speed Test Complete'),
                 _('Download: %s Mbps | Upload: %s Mbps | Ping: %s').format(downMbps.toFixed(1), upMbps.toFixed(1), ping ?? _('N/A')));
+            if (record && this._stats) {
+                this._stats.recordSpeedTest({
+                    ts: Math.floor(Date.now() / 1000),
+                    server: record.server,
+                    pingMs: record.pingMs,
+                    downMbps,
+                    upMbps,
+                });
+                this._stats.save();
+                this._refreshHistory();
+            }
         } else {
             this._showIdle(rating(0), _('Try Again'));
         }
+    }
+
+    private _showVerdict(downMbps: number, upMbps: number, record: { serverDetail: string; pingMs: number }): void {
+        this._verdictServer.text = record.serverDetail;
+        CAPABILITIES.forEach((capability, i) => {
+            const ok = capability.ok(downMbps, upMbps, record.pingMs);
+            const mark = this._capMarks[i];
+            mark.text = ok ? '✓' : '✗';
+            mark.style_class = ok ? 'network-monitor-st-cap-mark-ok' : 'network-monitor-st-cap-mark-no';
+        });
+        this._verdictBox.visible = true;
+    }
+
+    private _refreshHistory(): void {
+        this._historyBox.destroy_all_children();
+        const results = this._stats?.getSpeedTests() ?? [];
+        this._historyBox.visible = results.length > 0;
+        if (results.length === 0)
+            return;
+        this._historyBox.add_child(new St.Label({ text: _('Recent Results'), style_class: 'network-monitor-st-history-title' }));
+        results.forEach((result, i) => {
+            const when = new Date(result.ts * 1000);
+            const date = `${when.getFullYear()}-${String(when.getMonth() + 1).padStart(2, '0')}-${String(when.getDate()).padStart(2, '0')} ${String(when.getHours()).padStart(2, '0')}:${String(when.getMinutes()).padStart(2, '0')}`;
+            let text = `${date} · ${result.server} — ↓ ${result.downMbps.toFixed(1)} · ↑ ${result.upMbps.toFixed(1)} Mbps · ${Math.round(result.pingMs)} ms`;
+            const previous = results[i + 1];
+            if (previous && previous.downMbps > 0) {
+                const delta = Math.round((result.downMbps - previous.downMbps) / previous.downMbps * 100);
+                if (delta !== 0)
+                    text += ` (${delta > 0 ? '+' : ''}${delta}% ↓)`;
+            }
+            this._historyBox.add_child(new St.Label({ text, style_class: 'network-monitor-st-history-row' }));
+        });
     }
 
     private _showIdle(status: string, action: string): void {
         this._setHero('idle', _('Ready'), '--', _('Mbps'));
         this._statusLabel.text = status;
         this._setAction('media-playback-start-symbolic', action, true);
+        if (this._verdictBox)
+            this._verdictBox.visible = false;
     }
 
     private _setHero(phase: Phase, caption: string, value: string, unit: string): void {
         this._heroCaption.text = caption;
         this._heroValue.text = value;
         this._heroUnit.text = unit;
-        this._heroValue.style_class = `speed-meter-st-hero-value speed-meter-st-${phase}`;
+        this._heroValue.style_class = `network-monitor-st-hero-value network-monitor-st-${phase}`;
         this._progressFill.remove_all_transitions();
         this._progressFill.scale_x = 0;
     }
@@ -397,19 +589,19 @@ export class SpeedTestPanel extends PopupMenu.PopupBaseMenuItem {
     }
 
     private _addSection(title: string): void {
-        this._serverList.add_child(new St.Label({ text: title, style_class: 'speed-meter-st-server-section' }));
+        this._serverList.add_child(new St.Label({ text: title, style_class: 'network-monitor-st-server-section' }));
     }
 
     private _addServerItem(name: string, detail: string, selected: boolean, server: Server | null, region: Region | null): void {
         const text = new St.BoxLayout({ ...VERTICAL, x_expand: true });
-        text.add_child(new St.Label({ text: name, style_class: 'speed-meter-st-server-name' }));
-        text.add_child(new St.Label({ text: detail, style_class: 'speed-meter-st-server-detail' }));
-        const row = new St.BoxLayout({ x_expand: true, style_class: 'speed-meter-st-server-row' });
+        text.add_child(new St.Label({ text: name, style_class: 'network-monitor-st-server-name' }));
+        text.add_child(new St.Label({ text: detail, style_class: 'network-monitor-st-server-detail' }));
+        const row = new St.BoxLayout({ x_expand: true, style_class: 'network-monitor-st-server-row' });
         row.add_child(text);
         if (selected)
             row.add_child(new St.Icon({ icon_name: 'object-select-symbolic', icon_size: 16, y_align: Clutter.ActorAlign.CENTER }));
         const item = new St.Button({
-            style_class: selected ? 'speed-meter-st-server-item selected' : 'speed-meter-st-server-item',
+            style_class: selected ? 'network-monitor-st-server-item selected' : 'network-monitor-st-server-item',
             child: row,
             x_expand: true,
             can_focus: true,
