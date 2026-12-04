@@ -43,6 +43,9 @@ development build was never published; everything in it ships here as
 - Quota levels crossed while desktop notifications are disabled are no longer marked as notified, so enabling notifications later in the month still warns about them.
 - `package-lock.json` is committed again (and no longer gitignored), so `npm ci` — and therefore `make build` — works from a clean checkout, as documented for 1.7.0.
 
+### Removed
+- Dead code: `StatsManager.getThisMonth()` and `getLastMonth()` had no callers left (the cycle totals replaced them), and five types that were only used inside their own file (`GraphMode`, `WifiInfo`, `Latency`, `TrafficData`, `SpeedTestResult`) are no longer exported. A full sweep also confirmed no unused imports, CSS classes, GSettings keys or commented-out code.
+
 ### Changed
 - Renamed the extension from "Internet Speed Meter" to "Network Monitor". The UUID changed from `speed-meter@mojahid.lunecode.com` to `network-monitor@mojahid.lunecode.com`, and the settings schema changed from `org.gnome.shell.extensions.speed-meter` to `org.gnome.shell.extensions.network-monitor`. Because the UUID changed, GNOME treats this as a new extension: existing installations of Internet Speed Meter will not upgrade to it automatically, and settings and history are not carried over.
 

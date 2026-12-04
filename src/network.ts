@@ -119,7 +119,7 @@ export async function fetchText(
     return decoder.decode(bytes.toArray());
 }
 
-export interface WifiInfo {
+interface WifiInfo {
     ssid: string;
     strength: number; // percent
     freqMHz: number;

@@ -30,7 +30,7 @@ export interface Server {
     distanceKm: number;
 }
 
-export interface Latency {
+interface Latency {
     pingMs: number;
     jitterMs: number;
     lossPct: number;

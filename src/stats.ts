@@ -17,12 +17,12 @@ const KEEP_MONTHS = 24;
 // must not read the file while the old one is still writing it.
 let lastWrite: Promise<void> = Promise.resolve();
 
-export interface TrafficData {
+interface TrafficData {
     rx: number;
     tx: number;
 }
 
-export interface SpeedTestResult {
+interface SpeedTestResult {
     ts: number; // Unix seconds
     server: string;
     pingMs: number;
@@ -194,15 +194,6 @@ export class StatsManager {
 
     getToday(): TrafficData {
         return this._history.daily[dayKey(new Date())] ?? { rx: 0, tx: 0 };
-    }
-
-    getThisMonth(): TrafficData {
-        return this._history.monthly[monthKey(new Date())] ?? { rx: 0, tx: 0 };
-    }
-
-    getLastMonth(): TrafficData {
-        const now = new Date();
-        return this._history.monthly[monthKey(new Date(now.getFullYear(), now.getMonth() - 1, 1))] ?? { rx: 0, tx: 0 };
     }
 
     // Totals over the billing cycle containing today (startDay 1 = this calendar month).

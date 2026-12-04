@@ -12,7 +12,7 @@ import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.j
 import { KB, MB, fmtSize, fmtSpeed } from './format.js';
 import { StatsManager, dayKey } from './stats.js';
 
-export type GraphMode = 'realtime' | 'monthly' | 'weekly';
+type GraphMode = 'realtime' | 'monthly' | 'weekly';
 
 type RGB = [number, number, number];
 
